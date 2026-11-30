@@ -217,6 +217,14 @@ source; otherwise available shops and intermediate-mob models can support a
 replacement chain. A lost powerful weapon cannot satisfy a prerequisite merely
 because the player used to own it.
 
+Whether aggressive mobiles wander the areas on a route is `som-danger-wanderer`
+on a fresh `Som-Aggression-View`. For the way to a corpse source, copy that
+source's room to `som-danger-to` and the player's current room to
+`som-danger-from`. The [mobile contract](../mobile/README.md) defines the
+evidence and the difference between `(:seq)` and an empty answer. This planner
+does not read that conclusion, and a path does not establish that the route is
+clear of wandering aggressives.
+
 Treat each confirmed snapshot frame as an immutable observation. Create a new
 frame and replace the player's current-state pointer for every planning-relevant
 change, including price, access, permission, and combat-model changes even when

@@ -129,7 +129,7 @@ and `password`. The source-contract test separately checks the directive text.
 | Player contexts and bootstrap evidence | `one-situation-per-agentic-player-keeps-its-own-answers`; `a-completed-bootstrap-stays-in-that-players-situation` |
 | Area ranking, missing bounds, no candidates, and context | `an-explored-area-inside-the-level-range-is-optimal`; `an-explored-area-stays-in-that-players-situation` |
 | Command categories, filtering, attempts, and context | `known-commands-serve-the-asked-goal`; `exploration-follows-the-known-commands`; `a-players-commands-stay-in-that-situation` |
-| Route order, cycle, empty path, no connection, prerequisites, changed map, and context | `exits-to-a-destination-follow-the-listed-order`; `a-players-rooms-stay-in-that-situation` |
+| First supported sequence, later direct exit, self-loop, unexplored far room, empty path, rejected search, prerequisites, changed map, and context | `exits-to-a-destination-follow-the-listed-order`; `a-players-rooms-stay-in-that-situation` |
 | Independent projection contexts | `a-second-scenario-does-not-see-the-first-clock` |
 
 The fixture loads the library once into an immutable base. `project` starts each
@@ -148,7 +148,7 @@ loop carrying every output into the next event.
 
 ## Required inputs and coverage still absent
 
-The tests load the 44 `.km` files under `src/resources/som-component-library`,
+The tests load the 47 `.km` files under `src/resources/som-component-library`,
 including its nine inference-chain folders, and the shipped core `Goal.km`.
 The library composition checks assert the vocabulary, inverses, fluent slots,
 and independence from the core Goal/Event model. The gear, practice, and
@@ -196,6 +196,17 @@ locations, target selection, and routes. Run
 | `a-new-view-reconsiders-an-intermediate-route-change` | Cached child routes also reconsider changed exits. |
 | `players-keep-their-mobile-evidence-and-conclusions-separate` | Shared frame names with independent player assertions and answers. |
 | `prompt-and-http-query-the-same-mobile-conclusion` | Both adapters expose the same inference through evaluate. |
+| `aggressive-vocabulary-loads-with-room-and-wander-relations` | Aggression view, fluent flags, and the room and wander relations. |
+| `wandering-aggressives-on-the-route-keep-encounter-order` | Players, sentinels, off-route areas, an intermediate area, and door flags. |
+| `a-route-with-no-matching-wanderer-is-empty` | A known route with no covering wanderer is `(:seq)`. |
+| `missing-wander-evidence-does-not-clear-the-route` | Unset wander, missing areas, an empty area seq, and unknown classification leave `som-danger-wanderer` nil. |
+| `an-unreachable-destination-is-not-a-clear-route` | No path is distinct from an empty wanderer sequence. |
+| `the-destination-uses-that-rooms-area` | The same room is an empty exit seq and still has that room's area. |
+| `a-room-without-an-area-leaves-the-route-unknown` | A route room without an area does not produce a partial area list. |
+| `no-mobiles-and-a-missing-destination-have-different-results` | No indexed mobiles can still support `(:seq)`. A missing destination cannot. |
+| `a-new-aggression-view-reconsiders-wander-areas` | Replaced wander areas are read from a new view. |
+| `players-keep-aggressive-answers-separate` | Shared frame names keep independent aggression and wander answers. |
+| `prompt-and-http-query-the-same-danger-wanderer` | Both adapters expose the danger-wanderer sequence. |
 
 The selected target is a last-known source to investigate, not permission to
 attack. Tests do not execute movement/combat or prove a measured future gain.

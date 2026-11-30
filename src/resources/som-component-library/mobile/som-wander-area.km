@@ -1,0 +1,20 @@
+;; som-wander-area.km
+;; The areas one mobile wanders, in the order the caller listed them.
+;; One :seq. The areas are members of that seq.
+;; An unset slot, or (:seq), does not name an area.
+
+(som-wander-area has
+  (instance-of (Slot))
+  (domain (Thing))
+  (range (Som-Area))
+  (inverse (som-wander-area-of))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (original-slot (t)))
+
+(som-wander-area has (text-gloss ("includes an area this mobile wanders")))
+
+(som-wander-area-of has
+  (instance-of (Slot))
+  (fluent-status (*Fluent))
+  (text-gloss ("is wandered by")))

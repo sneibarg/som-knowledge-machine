@@ -216,3 +216,225 @@
     (is (= 200 (:status response)))
     (is (empty? (:errors body)))
     (is (= [{:symbol "*Rat"}] (:value body)))))
+
+(defn- aggressor [id player aggressive wanders areas]
+  (str "(" id " has (instance-of (Som-Mobile))"
+       (when player (str " (som-player (" player "))"))
+       (when (some? aggressive) (str " (som-aggressive (" (if aggressive "t" "f") "))"))
+       (when (some? wanders) (str " (som-wanders (" (if wanders "t" "f") "))"))
+       (when areas (str " (som-wander-area " areas ")"))
+       ")"))
+
+(def ^:private danger-map
+  ["(*Midgaard has (instance-of (Som-Area)))"
+   "(*Market has (instance-of (Som-Area)))"
+   "(*Woods has (instance-of (Som-Area)))"
+   "(*Docks has (instance-of (Som-Area)))"
+   "(*Temple has (instance-of (Som-Explored-Room)) (som-room-in-area (*Midgaard))
+               (som-room-exit ((:seq *East-square))))"
+   "(*Square has (instance-of (Som-Explored-Room)) (som-room-in-area (*Market))
+               (som-room-exit ((:seq *North-lane *East-alley))))"
+   "(*Lane has (instance-of (Som-Explored-Room)) (som-room-in-area (*Woods))
+               (som-room-exit ((:seq *East-vault))))"
+   "(*Vault has (instance-of (Som-Explored-Room)) (som-room-in-area (*Market)))"
+   "(*Alley has (instance-of (Som-Explored-Room)) (som-room-in-area (*Docks)))"
+   "(*Lost has (instance-of (Som-Explored-Room)) (som-room-in-area (*Docks)))"
+   "(*East-square has (instance-of (Som-Room-Exit)) (som-exit-direction (east))
+                     (som-exit-to (*Square)) (som-requires-open (t))
+                     (som-requires-unlock (t)))"
+   "(*North-lane has (instance-of (Som-Room-Exit)) (som-exit-direction (north))
+                    (som-exit-to (*Lane)))"
+   "(*East-vault has (instance-of (Som-Room-Exit)) (som-exit-direction (east))
+                    (som-exit-to (*Vault)) (som-requires-open (t)))"
+   "(*East-alley has (instance-of (Som-Room-Exit)) (som-exit-direction (east))
+                    (som-exit-to (*Alley)))"])
+
+(defn- approach-state
+  ([forms] (approach-state "*PlayerA" forms))
+  ([player forms]
+   (let [named (on loaded (str "(" player " has (instance-of (Som-Agentic-Player)))"))]
+     (assert-in named player
+                (concat danger-map
+                        [(str "(" player " has (som-explored-room ((:seq *Temple *Square *Lane *Vault *Alley *Lost))))")]
+                        forms)))))
+
+(defn- positive-approach []
+  (approach-state
+   [(aggressor "*Dock-rat" "f" true true "((:seq *Docks))")
+    (aggressor "*Guard" "f" true false nil)
+    (aggressor "*Wolf" "f" true true "((:seq *Midgaard))")
+    (aggressor "*Hunter" "f" true true "((:seq *Woods))")
+    (aggressor "*Thief" "f" true true "((:seq *Market *Docks))")
+    (aggressor "*Hero" "t" true true "((:seq *Midgaard))")
+    (aggressor "*Shy" "f" false true "((:seq *Midgaard))")
+    (aggressor "*Quiet" "f" nil true "((:seq *Midgaard))")
+    "(*PlayerA has (som-known-mobile ((:seq *Dock-rat *Guard *Wolf *Hunter *Thief *Hero *Shy *Quiet))))"
+    "(*Approach has (instance-of (Som-Aggression-View))
+                   (som-danger-from (*Temple)) (som-danger-to (*Vault)))"]))
+
+(deftest aggressive-vocabulary-loads-with-room-and-wander-relations
+  (let [state (approach-state [])]
+    (answer state "*PlayerA" "(the superclasses of Som-Aggression-View)" "(Thing)")
+    (answer state "*PlayerA" "(the fluent-status of som-aggressive)" "(*Fluent)")
+    (answer state "*PlayerA" "(the fluent-status of som-wanders)" "(*Fluent)")
+    (answer state "*PlayerA" "(the fluent-status of som-wander-area)" "(*Fluent)")
+    (answer state "*PlayerA" "(the fluent-status of som-room-in-area)" "(*Fluent)")
+    (answer state "*PlayerA" "(the fluent-status of som-danger-wanderer)" "(*Fluent)")
+    (answer state "*PlayerA" "(the inverse of som-wander-area)" "(som-wander-area-of)")
+    (answer state "*PlayerA" "(the inverse of som-room-in-area)" "(som-room-in-area-of)")))
+
+(deftest wandering-aggressives-on-the-route-keep-encounter-order
+  (let [state (positive-approach)]
+    (answer state "*PlayerA" "(the som-aggressive-mobile of *Approach)"
+            "((:seq *Dock-rat *Guard *Wolf *Hunter *Thief))")
+    (answer state "*PlayerA" "(the som-wandering-aggressive of *Approach)"
+            "((:seq *Dock-rat *Wolf *Hunter *Thief))")
+    (answer state "*PlayerA" "(the som-aggression-needs-evidence of *Approach)" "((:seq))")
+    (answer state "*PlayerA" "(the som-danger-route of *Approach)"
+            "((:seq *East-square *North-lane *East-vault))")
+    (answer state "*PlayerA" "(the som-danger-rooms of *Approach)"
+            "((:seq *Temple *Square *Lane *Vault))")
+    (answer state "*PlayerA" "(the som-danger-area of *Approach)"
+            "((:seq *Midgaard *Market *Woods *Market))")
+    (answer state "*PlayerA" "(the som-danger-wanderer of *Approach)"
+            "((:seq *Wolf *Hunter *Thief))")
+    (answer state "*PlayerA" "(the som-requires-open of *East-square)" "(t)")
+    (answer state "*PlayerA" "(the som-requires-unlock of *East-square)" "(t)")
+    (answer state "*PlayerA" "(the som-requires-open of *East-vault)" "(t)")
+    (answer state "*PlayerA" "(the som-requires-unlock of *East-vault)" "nil")))
+
+(deftest a-route-with-no-matching-wanderer-is-empty
+  (let [state (approach-state
+               [(aggressor "*Dock-rat" "f" true true "((:seq *Docks))")
+                (aggressor "*Guard" "f" true false nil)
+                "(*PlayerA has (som-known-mobile ((:seq *Dock-rat *Guard))))"
+                "(*Approach has (instance-of (Som-Aggression-View))
+                               (som-danger-from (*Temple)) (som-danger-to (*Vault)))"])]
+    (answer state "*PlayerA" "(the som-aggressive-mobile of *Approach)"
+            "((:seq *Dock-rat *Guard))")
+    (answer state "*PlayerA" "(the som-danger-area of *Approach)"
+            "((:seq *Midgaard *Market *Woods *Market))")
+    (answer state "*PlayerA" "(the som-danger-wanderer of *Approach)" "((:seq))")))
+
+(deftest missing-wander-evidence-does-not-clear-the-route
+  (let [state (approach-state
+               [(aggressor "*Wolf" "f" true true "((:seq *Midgaard))")
+                (aggressor "*Stray" "f" true nil nil)
+                (aggressor "*Blank" "f" true true nil)
+                (aggressor "*EmptyAreas" "f" true true "((:seq))")
+                (aggressor "*Maybe" nil true true "((:seq *Midgaard))")
+                "(*PlayerA has (som-known-mobile ((:seq *Wolf *Stray *Blank *EmptyAreas *Maybe))))"
+                "(*Approach has (instance-of (Som-Aggression-View))
+                               (som-danger-from (*Temple)) (som-danger-to (*Vault)))"])]
+    (answer state "*PlayerA" "(the som-aggressive-mobile of *Approach)"
+            "((:seq *Wolf *Stray *Blank *EmptyAreas))")
+    (answer state "*PlayerA" "(the som-wandering-aggressive of *Approach)"
+            "((:seq *Wolf *Blank *EmptyAreas))")
+    (answer state "*PlayerA" "(the som-aggression-needs-evidence of *Approach)"
+            "((:seq *Stray *Blank *EmptyAreas *Maybe))")
+    (answer state "*PlayerA" "(the som-danger-wanderer of *Approach)" "nil")))
+
+(deftest an-unreachable-destination-is-not-a-clear-route
+  (let [state (approach-state
+               [(aggressor "*Wolf" "f" true true "((:seq *Midgaard))")
+                "(*PlayerA has (som-known-mobile ((:seq *Wolf))))"
+                "(*Miss has (instance-of (Som-Aggression-View))
+                           (som-danger-from (*Temple)) (som-danger-to (*Lost)))"])]
+    (answer state "*PlayerA" "(the som-aggressive-mobile of *Miss)" "((:seq *Wolf))")
+    (answer state "*PlayerA" "(the som-danger-route of *Miss)" "nil")
+    (answer state "*PlayerA" "(the som-danger-rooms of *Miss)" "nil")
+    (answer state "*PlayerA" "(the som-danger-area of *Miss)" "nil")
+    (answer state "*PlayerA" "(the som-danger-wanderer of *Miss)" "nil")))
+
+(deftest the-destination-uses-that-rooms-area
+  (let [state (positive-approach)
+        same (assert-in state "*PlayerA"
+                        ["(*HereView has (instance-of (Som-Aggression-View))
+                                        (som-danger-from (*Temple)) (som-danger-to (*Temple)))"])]
+    (answer same "*PlayerA" "(the som-danger-route of *HereView)" "((:seq))")
+    (answer same "*PlayerA" "(the som-danger-rooms of *HereView)" "((:seq *Temple))")
+    (answer same "*PlayerA" "(the som-danger-area of *HereView)" "((:seq *Midgaard))")
+    (answer same "*PlayerA" "(the som-danger-wanderer of *HereView)" "((:seq *Wolf))")))
+
+(deftest a-room-without-an-area-leaves-the-route-unknown
+  (let [state (approach-state
+               ["(*Home has (instance-of (Som-Area)))"
+                "(*Here has (instance-of (Som-Explored-Room)) (som-room-in-area (*Home))
+                           (som-room-exit ((:seq *East-bare))))"
+                "(*Bare has (instance-of (Som-Explored-Room)))"
+                "(*East-bare has (instance-of (Som-Room-Exit)) (som-exit-direction (east))
+                                (som-exit-to (*Bare)))"
+                "(*PlayerA now-has (som-explored-room ((:seq *Temple *Square *Lane *Vault *Alley *Lost *Here *Bare))))"
+                (aggressor "*Prowler" "f" true true "((:seq *Home))")
+                "(*PlayerA has (som-known-mobile ((:seq *Prowler))))"
+                "(*Gap has (instance-of (Som-Aggression-View))
+                          (som-danger-from (*Here)) (som-danger-to (*Bare)))"])]
+    (answer state "*PlayerA" "(the som-danger-route of *Gap)" "((:seq *East-bare))")
+    (answer state "*PlayerA" "(the som-aggressive-mobile of *Gap)" "((:seq *Prowler))")
+    (answer state "*PlayerA" "(the som-aggression-needs-evidence of *Gap)" "((:seq))")
+    (answer state "*PlayerA" "(the som-danger-area of *Gap)" "nil")
+    (answer state "*PlayerA" "(the som-danger-wanderer of *Gap)" "nil")))
+
+(deftest no-mobiles-and-a-missing-destination-have-different-results
+  (let [state (approach-state
+               ["(*Approach has (instance-of (Som-Aggression-View))
+                               (som-danger-from (*Temple)) (som-danger-to (*Vault)))"])
+        open-ended (assert-in state "*PlayerA"
+                              ["(*Open has (instance-of (Som-Aggression-View))
+                                          (som-danger-from (*Temple)))"])]
+    (answer state "*PlayerA" "(the som-aggressive-mobile of *Approach)" "((:seq))")
+    (answer state "*PlayerA" "(the som-wandering-aggressive of *Approach)" "((:seq))")
+    (answer state "*PlayerA" "(the som-aggression-needs-evidence of *Approach)" "((:seq))")
+    (answer state "*PlayerA" "(the som-danger-wanderer of *Approach)" "((:seq))")
+    (answer open-ended "*PlayerA" "(the som-aggressive-mobile of *Open)" "((:seq))")
+    (answer open-ended "*PlayerA" "(the som-danger-route of *Open)" "nil")
+    (answer open-ended "*PlayerA" "(the som-danger-wanderer of *Open)" "nil")))
+
+(deftest a-new-aggression-view-reconsiders-wander-areas
+  (let [state (positive-approach)
+        queried (answer state "*PlayerA" "(the som-danger-wanderer of *Approach)"
+                        "((:seq *Wolf *Hunter *Thief))")
+        revised (assert-in queried "*PlayerA"
+                           ["(*Hunter now-has (som-wander-area ((:seq *Docks))))"
+                            "(*Later has (instance-of (Som-Aggression-View))
+                                        (som-danger-from (*Temple)) (som-danger-to (*Vault)))"])]
+    (answer revised "*PlayerA" "(the som-danger-wanderer of *Later)"
+            "((:seq *Wolf *Thief))")))
+
+(deftest players-keep-aggressive-answers-separate
+  (let [first-player (positive-approach)
+        second-player (on first-player "(*PlayerB has (instance-of (Som-Agentic-Player)))")
+        both (assert-in second-player "*PlayerB"
+                        (concat danger-map
+                                ["(*PlayerB has (som-explored-room ((:seq *Temple *Square *Lane *Vault *Alley *Lost))))"
+                                 (aggressor "*Wolf" "f" true false nil)
+                                 "(*PlayerB has (som-known-mobile ((:seq *Wolf))))"
+                                 "(*Approach has (instance-of (Som-Aggression-View))
+                                                (som-danger-from (*Temple)) (som-danger-to (*Vault)))"]))]
+    (answer both "*PlayerA" "(the som-danger-wanderer of *Approach)"
+            "((:seq *Wolf *Hunter *Thief))")
+    (answer both "*PlayerB" "(the som-danger-wanderer of *Approach)" "((:seq))")
+    (answer both "*PlayerA" "(the som-wanders of *Wolf)" "(t)")
+    (answer both "*PlayerB" "(the som-wanders of *Wolf)" "(f)")
+    (answer both "*PlayerB" "(the som-known-mobile of *PlayerA)" "nil")))
+
+(deftest prompt-and-http-query-the-same-danger-wanderer
+  (let [state (positive-approach)
+        expression "(in-situation *PlayerA (the som-danger-wanderer of *Approach))"
+        reply (repl/respond expression (atom state))
+        response (server/handler
+                  {:request-method :post :uri "/query"
+                   :headers {"content-type" "text/plain"}
+                   :body (java.io.ByteArrayInputStream.
+                          (.getBytes expression java.nio.charset.StandardCharsets/UTF_8))}
+                  (atom state))
+        body (json/read-str (:body response) :key-fn keyword)]
+    (is (false? (:leave reply)))
+    (is (str/starts-with? (:text reply) "((:seq *Wolf *Hunter *Thief))"))
+    (is (= 200 (:status response)))
+    (is (empty? (:errors body)))
+    (is (= [[{:keyword "seq"}
+             {:symbol "*Wolf"}
+             {:symbol "*Hunter"}
+             {:symbol "*Thief"}]]
+           (:value body)))))

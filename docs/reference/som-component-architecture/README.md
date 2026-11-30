@@ -22,8 +22,8 @@ Conclusion driven development builds an inference chain that automation can foll
 | `level` | Pace, the notch, and the directive for one score, death, or view. | `Som-Level-Goal.km`, `som-goal.km`, `Som-Progress-Projection.km`, `som-progress.km`, `Som-Mobile-Reading.km`, `som-reading.km`, `Som-Goal-View.km`, `Som-Level-Directive.km`, `som-licensed-directive.km` |
 | `area` | The explored area whose range contains the character's level. | `Som-Area.km`, `som-known-area.km`, `Som-Area-Choice.km` |
 | `command` | The known commands that serve a goal, and the exploration attempts hunt rules 10 and 12 send. | `Som-Known-Command.km`, `som-player-command.km`, `Som-Command-Choice.km` |
-| `route` | The exits to take from one explored room to another. | `Som-Explored-Room.km`, `Som-Room-Exit.km`, `som-explored-exit.km`, `som-player-room.km`, `Som-Route.km` |
-| `mobile` | Evidence-backed experience sources and a route to a selected last-known mobile location. | `Som-Mobile.km`, `som-player-mobile.km`, `Som-Mobile-Choice.km` |
+| `route` | The exits to take from one explored room to another. | `Som-Explored-Room.km`, `Som-Room-Exit.km`, `som-explored-exit.km`, `som-player-room.km`, `som-room-area.km`, `Som-Route.km` |
+| `mobile` | Evidence-backed experience sources, and whether aggressive mobiles wander areas on a named route. | `Som-Mobile.km`, `som-player-mobile.km`, `som-wander-area.km`, `Som-Mobile-Choice.km`, `Som-Aggression-View.km` |
 | `gear` | Gear observations and sources, observed equipment, and bounded re-gearing through shops, corpses, rooms, and intermediate mobs. | See the [gear guide](../../../src/resources/som-component-library/gear/README.md). |
 | `practice` | The facts a later practice conclusion will read. No rule reads these components yet. | `Som-Learned-Ability.km`, `Som-Practice-State.km`, `Som-Gain-Offer.km`, `Som-Practice-Room.km` |
 | `personality` | The disposition and one bond. No rule reads these components yet. | `Som-Personality.km`, `Som-Social-Connection.km` |
@@ -34,6 +34,7 @@ A later chain reads a conclusion an earlier chain wrote.
 - `som-optimal-area` is written in `area/Som-Area-Choice.km`. The exploration attempts do not read it. When one explored area fits the level, that conclusion remains the area those steps serve.
 - `som-known-command` is held by the player's situation and declared in `command/som-player-command.km`. `som-area` is held by the projection and declared in `area/som-known-area.km`.
 - `som-route-exits` is the conclusion of the route chain, written in `route/Som-Route.km`. It is the `:seq` of exits to take from one explored room to another. `som-requires-open` and `som-requires-unlock` stay on the exits in that seq.
+- `som-danger-wanderer` is written in `mobile/Som-Aggression-View.km`. It reads `som-route-exits` and `som-room-in-area`. The regear planner does not read it.
 
 Nine legacy classes retain declarations without behavior of their own. Gear piece and goal metadata now supports re-gearing rules in the same gear folder; practice and personality policies remain absent.
 
@@ -50,6 +51,8 @@ character level where it was observed. Sources -> reachable sources -> target
 preserves door prerequisites, and supplies no attack directive. The consumer
 must observe the room again before using existing consider/engage rules.
 New evidence, map, or goal requires a new view. No truth maintenance is claimed.
+
+`Som-Aggression-View` answers which remembered nonplayers are aggressive, which of those wander, and which wander an area on the route from `som-danger-from` to `som-danger-to`. `som-room-in-area` is declared in `route/som-room-area.km`. `som-wander-area` is one sequence on the mobile. `(:seq)` means none of the fully described wanderers cover that route. Nil means the route, a room area, or the wander evidence is incomplete. A mobile with `som-wanders` `f` is not in that sequence. The regear planner does not read this conclusion.
 
 ## Gear recovery chain
 

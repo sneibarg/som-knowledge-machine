@@ -31,3 +31,15 @@
   (cardinality (N-to-1))
   (fluent-status (*Fluent))
   (text-gloss ("was the last observed room of")))
+
+(som-aggressive has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("t when this mobile is known to be aggressive, f when known not to be")))
+
+(som-wanders has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("t when this mobile wanders, f when it is known to stay")))

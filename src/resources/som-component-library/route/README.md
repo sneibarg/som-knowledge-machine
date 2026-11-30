@@ -9,7 +9,8 @@ current prerequisites, sends commands, and observes the result.
 Load the complete `src/resources/som-component-library` with `(load-lib)`.
 The player-situation class comes from the situation package. Routing does not
 require a level goal. The [mobile package](../mobile/README.md) consumes routes
-when selecting a last-known location to investigate.
+when selecting a last-known location to investigate and when asking which
+aggressive mobiles wander areas on a named route.
 
 | File | Responsibility |
 | --- | --- |
@@ -17,6 +18,7 @@ when selecting a last-known location to investigate.
 | `Som-Room-Exit.km` | Exit direction, destination, and open/unlock prerequisites. |
 | `som-player-room.km` | The player's ordered `som-explored-room` sequence and inverse. |
 | `som-explored-exit.km` | Each room's ordered `som-room-exit` sequence and inverse. |
+| `som-room-area.km` | `som-room-in-area`, the one area of an explored room, and its inverse. |
 | `Som-Route.km` | Route requests, search context, and path conclusions. |
 
 ## Assert the map in the player's situation
@@ -115,20 +117,54 @@ current player's situation. The caller owns map observations and their ordering.
 
 | Conclusion | Question and supporting evidence | Selection, absence, and limits |
 | --- | --- | --- |
-| `som-route-found` | Which departing exits support a continuation to the destination? Reads endpoints, room exit sequences, exit destinations, the player's explored-room sequence, and recursive route conclusions. | A sequence of supported exit sequences in outgoing-exit order. Each successful exit prefixes the first supported continuation; this is not an enumeration of every possible path. No connection or equal endpoints leaves this slot empty. |
-| `som-route-exits` | Which known exits should be followed, in order? Consumes `som-route-found`, except for equal endpoints. | The first supported sequence. Equal endpoints give a valid empty `:seq` without searching or verifying explored-map membership. Otherwise nil can mean no supported connection or incomplete input/map evidence. It does not prove that no path exists in the world. |
+| `som-route-found` | Which departing exits support a continuation to the destination? Reads endpoints, room exit sequences, exit destinations, the player's explored-room sequence, and recursive route conclusions. | The supported exit sequences, in the order the current room lists its exits. Each successful exit prefixes the first supported continuation. A completed search that rejects every exit is `(:seq)`. Equal endpoints, a missing endpoint, or a missing exit or explored-room sequence leaves the slot empty. |
+| `som-route-exits` | Which known exits should be followed, in order? Consumes `som-route-found`, except for equal endpoints. | The first sequence in `som-route-found`. Equal endpoints give `(:seq)` without reading the explored-room sequence. A rejected search and a search that did not run both leave this slot empty. Read `som-route-found` to tell those two results apart. An empty answer does not prove that no path exists in the world. |
 | `som-route-context` | Which root request owns this recursive search? | The request itself for a root, or the supplied `som-route-context-in` for a child. Recursive lookup includes this context, separating cached child results from other requests and enabling repeated-query loop checks. Callers normally leave the internal context input unset. |
 
 The paired `som-route-found-rule`, `som-route-exits-rule`, and
-`som-route-context-rule` slots hold the reasoning expressions. Public path
+`som-route-context-rule` slots hold the reasoning expressions. [RULES.md](RULES.md)
+states each rule in plain English and gives the value of each expression in the
+shop example. Public path
 conclusions carry `dont-cache-values`; their rule results can still be cached
 within a request. This is why changed evidence requires a fresh root request.
 
-The search skips an exit with no destination, an immediate self-loop, or a far
-room absent from the player's explored-room sequence. Recursive requests share
-the root context so the engine can detect repeated searches. Selection follows
-listed exit order, not distance, danger, travel time, or goal value. A found
-connection does not establish that its next transition is currently feasible.
+## The reasoning that produces the sequence
+
+The steps below are the route rule. They apply to any origin, destination, and
+exit list in the current player's situation. Door flags, distance, danger, and
+travel time are not inputs. A returned sequence does not establish that the
+next transition is currently feasible.
+
+1. Take the origin from `som-route-from` and the destination from `som-route-to`.
+2. When those rooms are the same room, `som-route-exits` is `(:seq)`. This step
+   does not read `som-explored-room`, and `som-route-found` stays empty.
+3. Otherwise require the origin's `som-room-exit` sequence and the current
+   situation's `som-explored-room` sequence. Each must have a value and must
+   not be `(:seq)`. If either requirement fails, both conclusions stay empty.
+4. Read the origin's exits from first to last. An exit supports a continuation
+   when its `som-exit-to` names a room, that room is not the room being read,
+   that room occurs in `som-explored-room`, and either that room is the
+   destination or the same steps from that room produce a `som-route-found`
+   value other than `(:seq)`.
+5. A supporting exit into the destination contributes a one-element sequence
+   containing that exit.
+6. A supporting exit into any other room contributes that exit followed by the
+   first sequence in the far room's `som-route-found`. The far-room question is
+   a route with that far room as its origin, the same destination, and the same
+   root request. A search that is already in progress contributes no sequence,
+   so an exit back into that search is not supporting.
+7. `som-route-found` is the contributed sequences, in the order their exits
+   were listed. When the search runs and no exit is supporting, the value is
+   `(:seq)`.
+8. `som-route-exits` is the first of those sequences. When step 7 yields
+   `(:seq)`, `som-route-exits` is empty. The later sequences remain available
+   on `som-route-found`.
+
+The shop request in the assertion example follows these steps. The temple and
+the shop are different rooms. The temple's east exit enters the explored square,
+and the square's north exit enters the shop, so the temple contributes
+`(:seq *East-square *North-shop)`. That is the first contributed sequence, and
+it is `som-route-exits`. The open flag on `*North-shop` stays on that exit.
 
 ## Validity, feedback, and verification
 
@@ -165,7 +201,7 @@ Existing acceptance examples are documented in the [agent test guide](../../../.
 
 | Test | What it establishes |
 | --- | --- |
-| `exits-to-a-destination-follow-the-listed-order` | Listed-order selection, a cycle, missing exit destinations, same-room empty paths, disconnected rooms, door flags, and a new request after an edit. |
+| `exits-to-a-destination-follow-the-listed-order` | The first supported sequence, ahead of a later direct exit. A self-loop, an unexplored far room, a missing destination, and a return to an earlier room add no step. Same-room paths are `(:seq)`, including a room absent from the explored sequence. A completed search with no supporting exit leaves `som-route-found` as `(:seq)` and `som-route-exits` empty. Door flags stay on the exits. A new request reads a replaced exit sequence. |
 | `a-players-rooms-stay-in-that-situation` | Independent maps and answers when players reuse frame names. |
 | `a-new-view-reconsiders-replaced-evidence-and-a-changed-map` | A mobile consumer's fresh view recomputes a route with the same endpoints. |
 | `a-new-view-reconsiders-an-intermediate-route-change` | Changed intermediate exits do not reuse an earlier root's cached path. |

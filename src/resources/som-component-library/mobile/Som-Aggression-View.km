@@ -1,0 +1,221 @@
+;; Som-Aggression-View.km
+;; Which remembered mobiles are aggressive, which of those wander, and which
+;; wander an area on a route the caller names.
+;; The caller asserts som-danger-from and som-danger-to.
+;; som-danger-wanderer is a :seq in encounter order when every route room has
+;; an area and every aggressive nonplayer has a wander answer.
+;; (:seq) means none of those wanderers cover an area on the route.
+;; An empty slot means the route, a room area, or wander evidence is incomplete.
+;; A mobile with som-wanders f stays out of that seq.
+;; Open and unlock stay on the exits. Ask with a new view after those facts change.
+;; This conclusion names wanderers on the route. It does not change a regear strategy.
+
+(Som-Aggression-View has (superclasses (Thing)))
+
+(som-danger-from has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the explored room the route starts from")))
+
+(som-danger-to has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the explored room the route ends at")))
+
+(som-aggressive-mobile has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("remembered nonplayers known to be aggressive, in encounter order")))
+(som-aggressive-mobile-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-aggressive-mobile")))
+
+(som-wandering-aggressive has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("aggressive nonplayers that wander, in encounter order")))
+(som-wandering-aggressive-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-wandering-aggressive")))
+
+(som-aggression-needs-evidence has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("aggressive mobiles whose wander areas cannot yet be placed")))
+(som-aggression-needs-evidence-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-aggression-needs-evidence")))
+
+(som-danger-route has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the exits to take from the start room to the end room")))
+(som-danger-route-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-danger-route")))
+
+(som-danger-rooms has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the start room and each exit's far room, in route order")))
+(som-danger-rooms-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-danger-rooms")))
+
+(som-danger-area has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the area of each room on the route, in route order")))
+(som-danger-area-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-danger-area")))
+
+(som-danger-wanderer has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("aggressive wanderers whose areas meet the route")))
+(som-danger-wanderer-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-danger-wanderer")))
+
+(every Som-Aggression-View has
+  (som-aggressive-mobile ((the som-aggressive-mobile-rule of Self)))
+  (som-wandering-aggressive ((the som-wandering-aggressive-rule of Self)))
+  (som-aggression-needs-evidence ((the som-aggression-needs-evidence-rule of Self)))
+  (som-danger-route ((the som-danger-route-rule of Self)))
+  (som-danger-rooms ((the som-danger-rooms-rule of Self)))
+  (som-danger-area ((the som-danger-area-rule of Self)))
+  (som-danger-wanderer ((the som-danger-wanderer-rule of Self)))
+
+  (som-aggressive-mobile-rule
+    ((if ((has-value (the som-known-mobile of (curr-situation)))
+          and
+           (not ((the som-known-mobile of (curr-situation)) = (:seq))))
+         then (forall-seq ?m in (the som-known-mobile of (curr-situation))
+                where (((the som-player of ?m) = f)
+                       and
+                        ((the som-aggressive of ?m) = t))
+                ?m)
+         else (:seq))))
+
+  (som-wandering-aggressive-rule
+    ((if ((has-value (the som-aggressive-mobile of Self))
+          and
+           (not ((the som-aggressive-mobile of Self) = (:seq))))
+         then (forall-seq ?m in (the som-aggressive-mobile of Self)
+                where ((the som-wanders of ?m) = t)
+                ?m)
+         else (:seq))))
+
+  (som-aggression-needs-evidence-rule
+    ((if ((has-value (the som-known-mobile of (curr-situation)))
+          and
+           (not ((the som-known-mobile of (curr-situation)) = (:seq))))
+         then (forall-seq ?m in (the som-known-mobile of (curr-situation))
+                where (((the som-aggressive of ?m) = t)
+                       and
+                        (not ((the som-player of ?m) = t))
+                       and
+                        ((not ((the som-player of ?m) = f))
+                         or
+                          (not (has-value (the som-wanders of ?m)))
+                         or
+                          (((the som-wanders of ?m) = t)
+                           and
+                            ((not (has-value (the som-wander-area of ?m)))
+                             or
+                              ((the som-wander-area of ?m) = (:seq))))))
+                ?m)
+         else (:seq))))
+
+  (som-danger-route-rule
+    ((if ((has-value (the som-danger-from of Self))
+          and
+           (has-value (the som-danger-to of Self))
+          and
+           (has-value (the som-explored-room of (curr-situation)))
+          and
+           (not ((the som-explored-room of (curr-situation)) = (:seq)))
+          and
+           ((the seq-length of (forall-seq ?room in (the som-explored-room of (curr-situation))
+                                 where (?room = (the som-danger-from of Self))
+                                 ?room)) > 0)
+          and
+           ((the seq-length of (forall-seq ?room in (the som-explored-room of (curr-situation))
+                                 where (?room = (the som-danger-to of Self))
+                                 ?room)) > 0))
+         then (the som-route-exits of (a Som-Route with
+                                        (som-route-from ((the som-danger-from of Self)))
+                                        (som-route-to ((the som-danger-to of Self)))))
+         else nil)))
+
+  (som-danger-rooms-rule
+    ((if (has-value (the som-danger-route of Self))
+         then (if ((the som-danger-route of Self) = (:seq))
+                  then (:seq (the som-danger-from of Self))
+                  else ((:seq (the som-danger-from of Self))
+                        append
+                        (forall-seq ?e in (the som-danger-route of Self)
+                          where (has-value (the som-exit-to of ?e))
+                          (the1 of (the som-exit-to of ?e)))))
+         else nil)))
+
+  (som-danger-area-rule
+    ((if ((has-value (the som-danger-rooms of Self))
+          and
+           (not ((the som-danger-rooms of Self) = (:seq))))
+         then (if ((the seq-length of (forall-seq ?room in (the som-danger-rooms of Self)
+                                        where (not (has-value (the som-room-in-area of ?room)))
+                                        ?room)) = 0)
+                  then (forall-seq ?room in (the som-danger-rooms of Self)
+                         (the1 of (the som-room-in-area of ?room)))
+                  else nil)
+         else nil)))
+
+  (som-danger-wanderer-rule
+    ((if ((has-value (the som-danger-area of Self))
+          and
+           (not ((the som-danger-area of Self) = (:seq)))
+          and
+           ((the som-aggression-needs-evidence of Self) = (:seq)))
+         then (if ((has-value (the som-wandering-aggressive of Self))
+                   and
+                    (not ((the som-wandering-aggressive of Self) = (:seq))))
+                  then (forall-seq ?m in (the som-wandering-aggressive of Self)
+                         where ((has-value (the som-wander-area of ?m))
+                                and
+                                 (not ((the som-wander-area of ?m) = (:seq)))
+                                and
+                                 ((the seq-length of
+                                   (forall-seq ?a in (the som-wander-area of ?m)
+                                     where ((the seq-length of
+                                              (forall-seq ?route-area in (the som-danger-area of Self)
+                                                where (?route-area = ?a)
+                                                ?route-area)) > 0)
+                                     ?a)) > 0))
+                         ?m)
+                  else (:seq))
+         else nil))))

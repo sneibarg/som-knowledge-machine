@@ -8,8 +8,9 @@ and the existing hunt policy still determine whether to consider or engage a
 mobile. A remembered encounter does not establish current presence or safety.
 
 Load the complete `src/resources/som-component-library` with `(load-lib)`.
-This package depends on the level, situation, and route vocabulary. Its files
-are `Som-Mobile.km`, `som-player-mobile.km`, and `Som-Mobile-Choice.km`.
+This package depends on the level, situation, area, and route vocabulary. Its
+files are `Som-Mobile.km`, `som-player-mobile.km`, `som-wander-area.km`,
+`Som-Mobile-Choice.km`, and `Som-Aggression-View.km`.
 
 ## Assert encounters in the player's situation
 
@@ -110,3 +111,61 @@ door flags; incomplete/stale/met goals; changing level, evidence, and map;
 and independent player situations. The suite ends at conclusions. Live movement,
 combat outcomes, recursive routing on arbitrary maps, and source reconciliation
 are outside its acceptance claim.
+
+## Aggressive mobiles on a route
+
+The question is whether aggressive mobiles wander areas on a route the caller
+names. `som-danger-from` is the start room and `som-danger-to` is the
+destination. A caller considering a corpse source copies that source's room
+onto `som-danger-to` and the player's current room onto `som-danger-from`.
+The regear planner does not read these conclusions and does not treat them as
+an access assessment or a loot authorization.
+
+Assert the flags on the encounter, inside the player's situation. `t` and `f`
+are known answers. Leave a flag unset when it is unknown. `som-wander-area` is
+one `:seq` of `Som-Area` values. Replace it with `now-has`. `(:seq)` names no
+area. `som-room-in-area` is the one area of an explored room.
+
+```lisp
+(in-situation *PlayerA
+  (*Wolf has (instance-of (Som-Mobile))
+             (som-player (f))
+             (som-aggressive (t))
+             (som-wanders (t))
+             (som-wander-area ((:seq *Midgaard)))))
+(in-situation *PlayerA
+  (*Temple has (som-room-in-area (*Midgaard))))
+(in-situation *PlayerA
+  (*Approach has (instance-of (Som-Aggression-View))
+                 (som-danger-from (*Temple))
+                 (som-danger-to (*Vault))))
+(in-situation *PlayerA (the som-danger-wanderer of *Approach))
+```
+
+| Conclusion | Question and evidence | Selection, absence, and limits |
+| --- | --- | --- |
+| `som-aggressive-mobile` | Which remembered mobiles are known aggressive nonplayers? Reads `som-known-mobile`, `som-player`, and `som-aggressive`. | Encounter order. `(:seq)` means none of the indexed records establish that claim. A known player, `som-aggressive` `f`, and an unset flag are excluded. This does not prove the world has no other aggressive mobile. |
+| `som-wandering-aggressive` | Which of those wander? Reads `som-wanders` `t`. | Encounter order. `(:seq)` means none of the aggressive nonplayers are known to wander. Unset and `f` stay out. An empty wander-area list can still be in this sequence; it is not yet placed. |
+| `som-aggression-needs-evidence` | Which aggressive records cannot be placed on areas? An aggressive nonplayer is included when `som-player` is not `f`, when `som-wanders` is unset, or when `som-wanders` is `t` and `som-wander-area` is unset or `(:seq)`. | Encounter order. `(:seq)` means every aggressive record is either a known player, a known sentinel, or a wanderer with at least one area. Known players are excluded. This conclusion names the gap. It issues no survey command. |
+| `som-danger-route` | Which exits lead from `som-danger-from` to `som-danger-to`? Both rooms must be on the player's explored-room sequence. Reuses `som-route-exits`. | Listed-exit order. The same room is `(:seq)`. No connection, a missing endpoint, or a room outside the explored sequence leaves the slot empty. Open and unlock stay on the exits. |
+| `som-danger-area` | Which areas do the rooms on that route belong to? The rooms are the start room and each exit's far room. Every room must have `som-room-in-area`. | Route order, including a repeated area. Nil when the route is unknown or any room has no area. |
+| `som-danger-wanderer` | Which wandering aggressives wander an area on that route? Requires a route-area sequence and an empty needs-evidence sequence. | Encounter order. `(:seq)` means none of the fully described wanderers cover those areas. Nil means the route, a room area, or wander evidence is incomplete. A sentinel is not included, even when its last room is on the route. The answer does not establish who is in a room now. |
+
+The decision sequence is aggressive nonplayers -> wanderers -> route -> route
+areas -> wanderers whose areas meet the route. A later observation of a fight,
+a sentinel, a new area, or a changed exit replaces the evidence. Ask with a new
+`Som-Aggression-View`. Cached answers on an earlier view stay the answers from
+that read. Replace a wander-area sequence or a room's exit sequence with
+`now-has`.
+
+A failed move, a destination that is gone, or a mobile seen outside its listed
+areas is new evidence. This package does not infer wander areas from a home
+area, and it does not treat an unseen server flag as known. Current presence
+and the existing consider/engage rules remain separate conclusions.
+
+The same test namespace verifies encounter order, an intermediate area, door
+flags, a supported empty route, missing wander evidence, an unreachable
+destination, the same-room area, a room with no area, no indexed mobiles, a
+missing destination, a replaced wander area on a new view, separate player
+situations, and both the prompt and HTTP. It does not execute travel or combat,
+and it does not change the regear strategy.

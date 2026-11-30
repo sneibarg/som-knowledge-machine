@@ -179,6 +179,7 @@
            "som-player-command" "Som-Explored-Room" "Som-Room-Exit"
            "Som-Route" "som-explored-exit" "som-player-room"
            "Som-Mobile" "Som-Mobile-Choice" "som-player-mobile"
+           "Som-Aggression-View" "som-wander-area" "som-room-area"
            "Som-Gear-State" "Som-Gear-Projection" "Som-Gear-Source" "Som-Gear-Step" "Som-Regear-Task" "Som-Regear-Choice" "Som-Regear-Request" "som-player-gear-source" "som-player-gear-state"}
          (set (utils/elements (:value loaded)))))
   (value-is (on loaded "(the superclasses of Som-Agentic-Player)") "(Situation)")
@@ -256,7 +257,7 @@
   (let [files (->> (io/file agent-dir)
                    file-seq
                    (filter #(and (.isFile %) (str/ends-with? (.getName %) ".km"))))]
-    (is (= 44 (count files)))
+    (is (= 47 (count files)))
     (doseq [file files
             :let [text (slurp file)]]
       (is (not (str/includes? text "anonymous-instancep")) (.getName file))
@@ -1003,14 +1004,23 @@
                "*Nowhere"]
         exits [(room-exit "*Blank" "north" nil false false)
                (room-exit "*North-closet" "north" "*Closet" false false)
+               (room-exit "*Spin" "west" "*Closet" false false)
+               (room-exit "*North-secret" "north" "*Secret" false false)
+               (room-exit "*Down-shop" "down" "*Shop" false false)
                (room-exit "*East-square" "east" "*Square" false false)
+               (room-exit "*Up-shop" "up" "*Shop" false false)
+               (room-exit "*Spin-square" "west" "*Square" false false)
                (room-exit "*West-temple" "west" "*Temple" false false)
                (room-exit "*North-shop" "north" "*Shop" false false)
                (room-exit "*East-alley" "east" "*Alley" true true)
                (room-exit "*South-square" "south" "*Square" false false)
                (room-exit "*East-vault" "east" "*Vault" true false)]
-        links [(emit "*Temple" {"som-room-exit" "(:seq *Blank *North-closet *East-square)"})
-               (emit "*Square" {"som-room-exit" "(:seq *West-temple *North-shop *East-alley)"})
+        links [(emit "*Temple" {"som-room-exit"
+                                "(:seq *Blank *North-closet *North-secret *East-square *Up-shop)"})
+               (emit "*Closet" {"som-room-exit" "(:seq *Spin)"})
+               (emit "*Secret" {"som-room-exit" "(:seq *Down-shop)"})
+               (emit "*Square" {"som-room-exit"
+                                "(:seq *Spin-square *West-temple *North-shop *East-alley)"})
                (emit "*Shop" {"som-room-exit" "(:seq *South-square)"})
                (emit "*Hall" {"som-room-exit" "(:seq *East-vault)"})
                (emit "*PlayerA" {"som-explored-room"
@@ -1018,19 +1028,25 @@
                (route-between "*To-shop" "*Temple" "*Shop")
                (route-between "*To-alley" "*Temple" "*Alley")
                (route-between "*To-here" "*Temple" "*Temple")
+               (route-between "*To-unlisted" "*Outside" "*Outside")
                (route-between "*To-none" "*Temple" "*Nowhere")
                (route-between "*To-vault" "*Hall" "*Vault")]
         named (on loaded "(*PlayerA has (instance-of (Som-Agentic-Player)))")
         mapped (assert-in named "*PlayerA"
-                          (concat (map explored-room rooms) exits links))
+                          (concat (map explored-room rooms)
+                                  [(explored-room "*Secret")
+                                   (explored-room "*Outside")]
+                                  exits links))
         ask (fn [expr] (ask-in mapped "*PlayerA" expr))
         opened (ask "(the som-route-exits of *To-none)")
         joined (assert-in opened "*PlayerA"
                           [(room-exit "*East-nowhere" "east" "*Nowhere" false false)
-                           "(*Temple now-has (som-room-exit ((:seq *Blank *North-closet *East-square *East-nowhere))))"
+                           "(*Temple now-has (som-room-exit ((:seq *Blank *North-closet *North-secret *East-square *Up-shop *East-nowhere))))"
                            (route-between "*To-later" "*Temple" "*Nowhere")])
         again (fn [expr] (ask-in joined "*PlayerA" expr))]
     (value-is (ask "(the som-place-name of *Temple)") "(\"Temple\")")
+    (value-is (ask "(the som-route-found of *To-shop)")
+              "((:seq (:seq *East-square *North-shop) (:seq *Up-shop)))")
     (value-is (ask "(the som-route-exits of *To-shop)")
               "((:seq *East-square *North-shop))")
     (value-is (ask "(the som-route-exits of *To-alley)")
@@ -1042,10 +1058,12 @@
     (value-nil (ask "(the som-requires-unlock of *East-vault)"))
     (value-nil (ask "(the som-requires-open of *East-square)"))
     (value-is (ask "(the som-route-exits of *To-here)") "((:seq))")
+    (value-is (ask "(the som-route-exits of *To-unlisted)") "((:seq))")
     (value-nil opened)
+    (value-is (ask "(the som-route-found of *To-none)") "((:seq))")
     (is (empty? (:errors joined)) (pr-str (:errors joined)))
     (value-is (again "(the som-room-exit of *Temple)")
-              "((:seq *Blank *North-closet *East-square *East-nowhere))")
+              "((:seq *Blank *North-closet *North-secret *East-square *Up-shop *East-nowhere))")
     (value-is (again "(the som-route-exits of *To-later)") "((:seq *East-nowhere))")))
 
 (deftest a-players-rooms-stay-in-that-situation

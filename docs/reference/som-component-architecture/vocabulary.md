@@ -1,6 +1,6 @@
 # Vocabulary
 
-Twenty-nine classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`. Twelve relations are `N-to-1` slots whose inverse is declared beside them. The slots this library declares are `*Fluent`. A conclusion is written in one `(every ... has ...)` so two files do not store two values on the same slot. Nine legacy classes remain declarations without behavior of their own; shared gear and alignment fields can support caller assessments and re-gearing.
+Thirty classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`. Fourteen relations are `N-to-1` slots whose inverse is declared beside them. The slots this library declares are `*Fluent`. A conclusion is written in one `(every ... has ...)` so two files do not store two values on the same slot. Nine legacy classes remain declarations without behavior of their own; shared gear and alignment fields can support caller assessments and re-gearing.
 
 This note is the caller-facing list. Every declared frame, including the helper conclusions and every `*-rule` slot, is in [Objects](objects.md).
 
@@ -188,7 +188,17 @@ The view accepts `som-mobile-search-from`, an explored room. Its public
 conclusions are `som-mobile-search-status`, `som-experience-mobile`,
 `som-mobile-needs-evidence`, `som-reachable-mobile`, `som-mobile-target`,
 `som-mobile-destination`, and `som-mobile-route`. All added slots are fluent.
-The [package guide](../../../src/resources/som-component-library/mobile/README.md)
+
+`som-aggressive` is `t` when the mobile is known to be aggressive and `f` when
+it is known not to be. `som-wanders` is `t` when it wanders and `f` when it is
+known to stay. An unset flag is unknown. `som-wander-area` is the ordered
+sequence of areas that mobile wanders. `som-room-in-area` is the one area of an
+explored room, declared in `route/som-room-area.km`.
+
+`Som-Aggression-View` accepts `som-danger-from` and `som-danger-to`. Its public
+conclusions are `som-aggressive-mobile`, `som-wandering-aggressive`,
+`som-aggression-needs-evidence`, `som-danger-route`, `som-danger-area`, and
+`som-danger-wanderer`. The [package guide](../../../src/resources/som-component-library/mobile/README.md)
 defines their contracts and examples.
 
 ## Gear observations and re-gearing

@@ -1,0 +1,20 @@
+;; som-room-area.km
+;; The one area an explored room is in.
+;; One value, not a sequence. The caller replaces it with now-has.
+;; The aggression view reads this fact. The route search does not.
+
+(som-room-in-area has
+  (instance-of (Slot))
+  (domain (Thing))
+  (range (Som-Area))
+  (inverse (som-room-in-area-of))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (original-slot (t)))
+
+(som-room-in-area has (text-gloss ("the area this explored room is in")))
+
+(som-room-in-area-of has
+  (instance-of (Slot))
+  (fluent-status (*Fluent))
+  (text-gloss ("includes this explored room")))

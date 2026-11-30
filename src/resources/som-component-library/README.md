@@ -6,7 +6,7 @@ This directory is a Knowledge Machine component library for Springs of MUD. It a
 
 ## What was added
 
-Forty-four `.km` files, in nine folders. Each folder is one inference chain. The chains are described in the architecture note under Conclusion driven development. Twenty-nine classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`, one situation for each agentic player. Twelve relations connect a view to its goal, its progress, its mobile readings, its areas, and the directive it licenses, connect a situation to the commands learned at bootstrap and to the rooms that have been explored, and connect an explored room to the exits it allows, and connect a player to remembered mobiles and a mobile to its last-known room, and a player to gear-source observations and its current confirmed gear state. Nine legacy classes retain declarations without behavior of their own. The gear package now reads the existing piece and goal vocabulary, including shared alignment metadata. The shipped `Goal` class stays an `Event`. These classes do not subclass it, and they do not reuse `has-goal`, `objective`, `agent`, `Action`, or `Planning`.
+Forty-seven `.km` files, in nine folders. Each folder is one inference chain. The chains are described in the architecture note under Conclusion driven development. Thirty classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`, one situation for each agentic player. Fourteen relations connect a view to its goal, its progress, its mobile readings, its areas, and the directive it licenses, connect a situation to the commands learned at bootstrap and to the rooms that have been explored, and connect an explored room to the exits it allows and to the area it is in, and connect a player to remembered mobiles, a mobile to its last-known room, and a mobile to the areas it wanders, and a player to gear-source observations and its current confirmed gear state. Nine legacy classes retain declarations without behavior of their own. The gear package now reads the existing piece and goal vocabulary, including shared alignment metadata. The shipped `Goal` class stays an `Event`. These classes do not subclass it, and they do not reuse `has-goal`, `objective`, `agent`, `Action`, or `Planning`.
 
 | File | What it declares |
 | --- | --- |
@@ -30,10 +30,13 @@ Forty-four `.km` files, in nine folders. Each folder is one inference chain. The
 | `route/Som-Room-Exit.km` | One direction that room allows, and whether it must be opened or unlocked. |
 | `route/som-explored-exit.km` | `som-room-exit` / `som-room-exit-of`. The room includes its exits. |
 | `route/som-player-room.km` | `som-explored-room` / `som-explored-room-of`. The situation includes the explored rooms. |
+| `route/som-room-area.km` | `som-room-in-area` / `som-room-in-area-of`. The explored room is in one area. |
 | `route/Som-Route.km` | The exits to take from one explored room to another. |
-| `mobile/Som-Mobile.km` | A remembered encounter, observed experience at a character level, and last-known room. |
+| `mobile/Som-Mobile.km` | A remembered encounter, observed experience, aggression, and whether it wanders. |
 | `mobile/som-player-mobile.km` | The player situation's ordered `som-known-mobile` sequence. |
+| `mobile/som-wander-area.km` | `som-wander-area` / `som-wander-area-of`. The areas one mobile wanders. |
 | `mobile/Som-Mobile-Choice.km` | Experience sources, evidence gaps, reachable sources, target, destination, and route on the goal view. |
+| `mobile/Som-Aggression-View.km` | Aggressive mobiles, and which wanderers cover areas on a named route. |
 
 The [gear package](gear/README.md) now includes source observations, confirmed snapshots, and conditional re-gearing strategies. Nine legacy classes across gear, practice, and personality retain declarations without behavior of their own.
 
@@ -67,7 +70,7 @@ clojure -M:repl
 KM> (load-lib "src/resources/som-component-library" :silent t)
 ```
 
-`:silentp t` is the same flag. The answer is the list of forty-four pathname-names. `:errors` is empty when the directory loads.
+`:silentp t` is the same flag. The answer is the list of forty-seven pathname-names. `:errors` is empty when the directory loads.
 
 `startup.sh` and `startup.cmd`, from the repository root, start the prompt and load the shipped library and then this directory. The shipped library takes several minutes.
 
@@ -255,7 +258,7 @@ goal. It separates positive current-level experience evidence from unknown or
 outdated observations, reuses the explored-room route chain, and selects a
 reachable last-known location by observed yield and encounter order. Remembered
 mobiles do not replace fresh `som-reading` observations or the hunt policy.
-The package guide documents assertions, conclusion contracts, validity, and tests.
+The same package also answers whether aggressive mobiles wander the areas on a route the caller names. The caller asserts `som-aggressive`, `som-wanders`, and `som-wander-area` on each encounter, and `som-room-in-area` on each explored room. A fresh `Som-Aggression-View` names the start room and the destination. `som-danger-wanderer` is the encounter-order sequence of aggressive nonplayers that wander one of those areas. `(:seq)` means none do. Nil means the route, a room area, or the wander evidence is incomplete. The package guide documents assertions, conclusion contracts, validity, and tests.
 
 ## Gear sources and recovery
 

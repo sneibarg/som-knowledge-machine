@@ -143,7 +143,7 @@ The choice does not read pace, the notch, or `som-areas-known`. It does not lice
 
 `som-route-exits` is the first path in the order each room lists its exits. The search starts at `som-route-from`. Each room contributes the first exit whose far room is `som-route-to`, or whose far room can continue to it. A direct arrival is that one exit. A longer arrival is that exit followed by the exits from the far room.
 
-An exit back to the room already being searched is skipped. An exit whose far room is not on the situation's `som-explored-room` seq is skipped. An exit with no `som-exit-to` is not a step. The same room at both ends is `(:seq)`, and the walk does not run. No connection leaves `som-route-exits` empty.
+An exit back to the room already being searched is skipped. An exit whose far room is not on the situation's `som-explored-room` seq is skipped. An exit with no `som-exit-to` is not a step. The same room at both ends is `(:seq)`, and the walk does not run. When the search runs and rejects every exit, `som-route-found` is `(:seq)` and `som-route-exits` is empty. A missing endpoint, exit sequence, or explored-room sequence leaves both empty.
 
 `som-requires-open` and `som-requires-unlock` stay on the exit. The seq does not insert `open` or `unlock`. After the exits change, the caller asks with a new `Som-Route`. Replacing the room's exit seq uses `now-has`.
 
@@ -164,6 +164,31 @@ and `som-mobile-route` identify where to look and the exits to get there.
 Same-room routes are an empty sequence. An absent path is a different outcome.
 The [package guide](../../../src/resources/som-component-library/mobile/README.md)
 documents contexts, absence, validity, and acceptance examples.
+
+## Aggressive mobiles on a route
+
+`Som-Aggression-View` reads the current player's `som-known-mobile` sequence.
+`som-aggressive-mobile` keeps explicit nonplayers whose `som-aggressive` is `t`,
+in encounter order. `som-wandering-aggressive` keeps those whose `som-wanders`
+is `t`. A known player, a mobile that is not aggressive, and an unset aggression
+flag stay out of both sequences.
+
+`som-danger-route` reuses `som-route-exits` from `som-danger-from` to
+`som-danger-to`. Both rooms must be on the player's explored-room sequence.
+The same room is `(:seq)`. No connection leaves the slot empty. `som-danger-rooms`
+is the start room followed by each exit's far room. `som-danger-area` is
+the area of every one of those rooms, in that order, including a repeated area.
+A room with no `som-room-in-area` leaves the area slot empty.
+
+`som-danger-wanderer` is the wandering aggressives whose `som-wander-area`
+includes an area on that route, in encounter order. `(:seq)` means none do.
+The slot stays empty when the route is unknown, when a route room has no area,
+or when `som-aggression-needs-evidence` names an aggressive mobile whose
+classification or wander areas are incomplete. `som-wanders` `f` keeps a mobile
+out of the wanderer sequence even when its last room is on the route. Open and
+unlock flags stay on the exits. After wander areas, room areas, or exits change,
+the caller asks with a new `Som-Aggression-View`. The regear planner does not
+read this conclusion.
 
 ## Conditional re-gearing
 

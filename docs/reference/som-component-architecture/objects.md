@@ -2,7 +2,7 @@
 
 Every frame the Springs of MUD component library declares. The directory is `src/resources/som-component-library`. The files are grouped by inference chain. Those folders are listed in [the architecture note](README.md). How to load it and how to ask one question are in the [library README](../../../src/resources/som-component-library/README.md). Pace, the notch, and the hunt are also summarized in [Reasoning](reasoning.md). This note names each frame, who writes it, and what a read returns.
 
-The library declares 30 classes and 384 slots. Nine legacy classes remain declarations without behavior of their own. Gear pieces and goals now support the re-gearing query.
+The library declares 31 classes and 406 slots. Nine legacy classes remain declarations without behavior of their own. Gear pieces and goals now support the re-gearing query.
 
 `Thing`, `Slot`, `N-to-1`, `*Fluent`, `Situation`, and `text-gen` are built in. They are named here only where a class rule stores a value on `text-gen`.
 
@@ -53,6 +53,8 @@ One query is one score, one death, or one view. The caller asserts the goal, the
 | `som-known-command` | `som-known-command-of` | `Som-Known-Command` | includes the command learned at bootstrap | is a command known to | The player's situation. One `:seq`, in bootstrap order. Declared in `som-player-command.km`. |
 | `som-explored-room` | `som-explored-room-of` | `Som-Explored-Room` | includes the explored room | is a room known to | The player's situation. One `:seq`, in caller order. Declared in `som-player-room.km`. |
 | `som-room-exit` | `som-room-exit-of` | `Som-Room-Exit` | includes the exit | is an exit from | The explored room. One `:seq`, in the room's listed order. Declared in `som-explored-exit.km`. |
+| `som-room-in-area` | `som-room-in-area-of` | `Som-Area` | the area this explored room is in | includes this explored room | The explored room. One area. Declared in `som-room-area.km`. |
+| `som-wander-area` | `som-wander-area-of` | `Som-Area` | includes an area this mobile wanders | is wandered by | The mobile. One `:seq`, in caller order. Declared in `som-wander-area.km`. |
 
 `som-reading` is one sequence value. The readings are members of that `:seq`. `som-area` is one sequence value in the same way.
 
@@ -304,7 +306,7 @@ The attempts do not read `som-optimal-area`. They do not name a path.
 
 ## Som-Explored-Room
 
-The caller asserts the name. The exits from this room are `som-room-exit`.
+The caller asserts the name. The exits from this room are `som-room-exit`. `som-room-in-area` is the one area of this room.
 
 | Slot | Writer | Gloss | What a read returns |
 | --- | --- | --- | --- |
@@ -329,7 +331,7 @@ The caller asserts `som-route-from` and `som-route-to`. `som-route-found` and `s
 | --- | --- | --- | --- |
 | `som-route-from` | Caller | the explored room the route starts from | The room the caller named. |
 | `som-route-to` | Caller | the explored room the route reaches | The room the caller named. |
-| `som-route-found` | Rule | exit sequences that reach the destination, in exit order | The `:seq` of arriving exit sequences, in the order the rooms list their exits. Empty when the two rooms are the same, or when no connection is known. |
+| `som-route-found` | Rule | exit sequences that reach the destination, in exit order | The `:seq` of arriving exit sequences, in the order the rooms list their exits. `(:seq)` when the search runs and every exit is rejected. Empty when the two rooms are the same, or when an endpoint, the exit sequence, or the explored-room sequence is missing. |
 | `som-route-exits` | Rule | the exits to take, in order | The first sequence in `som-route-found`. `(:seq)` when the two rooms are the same. Empty when no connection is known. |
 
 Each room contributes the first exit, in that room's listed order, whose far room is the destination or can continue to it. An exit back to the room already being searched is skipped. An exit whose far room is not on the situation's `som-explored-room` seq is skipped. An exit with no `som-exit-to` is not a step. `som-requires-open` and `som-requires-unlock` stay on the exit. The seq does not add a command for either flag.
@@ -406,7 +408,7 @@ Each class stores `(superclasses (Thing))`. The caller asserts every slot. A rea
 `som-mobile-last-room` / `som-mobile-last-room-of` (range `Som-Explored-Room`,
 held by the encounter). Forward relations are N-to-1, original slots, with
 domain Thing; inverses are declared beside them. Every added slot is fluent.
-The seven conclusion/rule pairs extend `Som-Goal-View` in one `every` form.
+The seven conclusion/rule pairs extend `Som-Goal-View` in one `every` form. Aggression conclusions are on `Som-Aggression-View`.
 
 | Slot | Owner and meaning |
 | --- | --- |
@@ -431,6 +433,33 @@ The seven conclusion/rule pairs extend `Som-Goal-View` in one `every` form.
 | `som-mobile-last-room-of` | Inverse of the room relation. |
 | `som-known-mobile` | Caller-owned encounter sequence on the player situation. |
 | `som-known-mobile-of` | Inverse of the encounter relation. |
+| `som-aggressive` | `t` when known aggressive, `f` when known not to be, empty when unknown. |
+| `som-wanders` | `t` when the mobile wanders, `f` when it is known to stay, empty when unknown. |
+| `som-wander-area` | Ordered areas this mobile wanders. Declared in `som-wander-area.km`. |
+| `som-wander-area-of` | Inverse of the wander-area relation. |
+| `som-room-in-area` | The one area of an explored room. Declared in `route/som-room-area.km`. |
+| `som-room-in-area-of` | Inverse of the room-area relation. |
+
+`Som-Aggression-View` subclasses `Thing`. The caller asserts `som-danger-from` and `som-danger-to`. The conclusions below are fluent. Each public conclusion has a paired `*-rule` slot. `som-danger-rooms` is the helper that lists rooms before their areas are read.
+
+| Slot | Owner and meaning |
+| --- | --- |
+| `som-danger-from` | Caller-owned start room. |
+| `som-danger-to` | Caller-owned destination room. |
+| `som-aggressive-mobile` | Public conclusion. Aggressive nonplayers in encounter order. |
+| `som-aggressive-mobile-rule` | Rule expression for its public conclusion. |
+| `som-wandering-aggressive` | Public conclusion. Those aggressive nonplayers that wander. |
+| `som-wandering-aggressive-rule` | Rule expression for its public conclusion. |
+| `som-aggression-needs-evidence` | Public conclusion. Aggressive mobiles that cannot yet be placed on areas. |
+| `som-aggression-needs-evidence-rule` | Rule expression for its public conclusion. |
+| `som-danger-route` | Public conclusion. Exits from the start room to the destination. |
+| `som-danger-route-rule` | Rule expression for its public conclusion. |
+| `som-danger-rooms` | Helper. Start room, then each exit's far room. |
+| `som-danger-rooms-rule` | Rule expression for the helper. |
+| `som-danger-area` | Public conclusion. Area of each route room, in route order. |
+| `som-danger-area-rule` | Rule expression for its public conclusion. |
+| `som-danger-wanderer` | Public conclusion. Wandering aggressives whose areas meet that route. |
+| `som-danger-wanderer-rule` | Rule expression for its public conclusion. |
 
 Contracts and verification are in the [mobile guide](../../../src/resources/som-component-library/mobile/README.md).
 Shared inputs `som-mobile-name` and `som-player` remain declared once in the
