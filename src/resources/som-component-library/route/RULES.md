@@ -1,9 +1,11 @@
 # Route rules
 
-`Som-Route.km` holds the three rules in this package. The other route files
-declare the rooms, exits, and explored-room sequence those rules read. None of
-the rules read `som-exit-direction`, `som-place-name`, `som-requires-open`,
-`som-requires-unlock`, or `som-room-in-area`.
+`Som-Route.km` holds the three path rules in this package. `Som-Safe-Room-View.km`
+holds the safe-room rules, and the route guide states those contracts. The
+other route files declare the rooms, exits, and explored-room sequence the
+path rules read. The path rules read neither `som-exit-direction`,
+`som-place-name`, `som-requires-open`, `som-requires-unlock`, `som-room-in-area`,
+nor `som-safe-room`.
 
 The class stores each rule in the global situation. A query inside a player's
 situation evaluates the rule there, so the fluent reads below use that

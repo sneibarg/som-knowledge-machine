@@ -1,0 +1,103 @@
+;; Som-Safe-Room-View.km
+;; Which indexed rooms in one area are known safe rooms, and which areas
+;; those rooms name.
+;; The caller asserts som-safe-room on the explored room, and som-room-in-area.
+;; som-safe-room-area is the area whose rooms are asked.
+;; som-safe-room-in-area keeps indexed rooms in that area whose flag is t,
+;; in the caller's room order.
+;; som-safe-area keeps each area named by such a room, once, in the order
+;; the first such room appears.
+;; som-safe-room-needs-evidence keeps an indexed safe room that names no area.
+;; (:seq) means none. A missing asked area leaves the room list empty as nil.
+;; A room that is not on som-explored-room stays out of every sequence.
+;; After an index, a flag, or an area link changes, ask a new view.
+
+(Som-Safe-Room-View has (superclasses (Thing)))
+
+(som-safe-room-area has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the area whose known safe rooms are asked")))
+
+(som-safe-room-in-area has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("indexed safe rooms in the asked area, in caller order")))
+(som-safe-room-in-area-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-safe-room-in-area")))
+
+(som-safe-area has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("areas named by an indexed safe room, in first-room order")))
+(som-safe-area-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-safe-area")))
+
+(som-safe-room-needs-evidence has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("indexed safe rooms that name no area")))
+(som-safe-room-needs-evidence-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-safe-room-needs-evidence")))
+
+(every Som-Safe-Room-View has
+  (som-safe-room-in-area ((the som-safe-room-in-area-rule of Self)))
+  (som-safe-area ((the som-safe-area-rule of Self)))
+  (som-safe-room-needs-evidence ((the som-safe-room-needs-evidence-rule of Self)))
+
+  (som-safe-room-in-area-rule
+    ((if (has-value (the som-safe-room-area of Self))
+         then (if ((has-value (the som-explored-room of (curr-situation)))
+                   and
+                    (not ((the som-explored-room of (curr-situation)) = (:seq))))
+                  then (forall-seq ?r in (the som-explored-room of (curr-situation))
+                         where (((the som-safe-room of ?r) = t)
+                                and
+                                 ((the som-room-in-area of ?r)
+                                  = (the som-safe-room-area of Self)))
+                         ?r)
+                  else (:seq))
+         else nil)))
+
+  (som-safe-area-rule
+    ((if ((has-value (the som-explored-room of (curr-situation)))
+          and
+           (not ((the som-explored-room of (curr-situation)) = (:seq))))
+         then (forall-seq ?r in (the som-explored-room of (curr-situation))
+                where (((the som-safe-room of ?r) = t)
+                       and
+                        ((has-value (the som-room-in-area of ?r))
+                         and
+                          (?r = (the1 of
+                                 (forall-seq ?first in (the som-explored-room of (curr-situation))
+                                   where (((the som-safe-room of ?first) = t)
+                                          and
+                                           ((the som-room-in-area of ?first)
+                                            = (the som-room-in-area of ?r)))
+                                   ?first)))))
+                (the som-room-in-area of ?r))
+         else (:seq))))
+
+  (som-safe-room-needs-evidence-rule
+    ((if ((has-value (the som-explored-room of (curr-situation)))
+          and
+           (not ((the som-explored-room of (curr-situation)) = (:seq))))
+         then (forall-seq ?r in (the som-explored-room of (curr-situation))
+                where (((the som-safe-room of ?r) = t)
+                       and
+                        (not (has-value (the som-room-in-area of ?r))))
+                ?r)
+         else (:seq)))))

@@ -2,7 +2,7 @@
 
 Every frame the Springs of MUD component library declares. The directory is `src/resources/som-component-library`. The files are grouped by inference chain. Those folders are listed in [the architecture note](README.md). How to load it and how to ask one question are in the [library README](../../../src/resources/som-component-library/README.md). Pace, the notch, and the hunt are also summarized in [Reasoning](reasoning.md). This note names each frame, who writes it, and what a read returns.
 
-The library declares 49 classes and 551 slots. Nine legacy classes remain declarations without behavior of their own. Gear pieces and goals now support the re-gearing query. Food and drink sources are a separate provision query. Alignment exclusion is a separate query. Personality conclusions are a separate query. Fiscal conclusions are a separate query. Train conclusions are a separate query. Npc conclusions are a separate query. `Som-Alignment` remains a declaration. `Som-Social-Connection` remains a declaration. The train view reads `Som-Learned-Ability`.
+The library declares 50 classes and 559 slots. Nine legacy classes remain declarations without behavior of their own. Gear pieces and goals now support the re-gearing query. Food and drink sources are a separate provision query. Alignment exclusion is a separate query. Personality conclusions are a separate query. Fiscal conclusions are a separate query. Train conclusions are a separate query. Npc conclusions are a separate query. Safe-room conclusions are a separate query. `Som-Alignment` remains a declaration. `Som-Social-Connection` remains a declaration. The train view reads `Som-Learned-Ability`.
 
 `Thing`, `Slot`, `N-to-1`, `*Fluent`, `Situation`, and `text-gen` are built in. They are named here only where a class rule stores a value on `text-gen`.
 
@@ -29,6 +29,7 @@ One query is one score, one death, or one view. The caller asserts the goal, the
 | `Som-Explored-Room` | `Som-Explored-Room.km` | One room the character has been in. |
 | `Som-Room-Exit` | `Som-Room-Exit.km` | One direction that room allows, and whether it must be opened or unlocked. |
 | `Som-Route` | `Som-Route.km` | The exits to take from one explored room to another. |
+| `Som-Safe-Room-View` | `Som-Safe-Room-View.km` | The indexed safe rooms in one area, and the areas those rooms name. |
 | `Som-Social-Connection` | `Som-Social-Connection.km` | Skeleton. One bond. |
 | `Som-Personality` | `Som-Personality.km` | Bearing, company, manner, emotional tendency, and social proclivity. |
 | `Som-Personality-View` | `Som-Personality-View.km` | How a connection is formed, how often a clan or guild role would be taken, and how a role is played. |
@@ -322,6 +323,7 @@ The caller asserts the name. The exits from this room are `som-room-exit`. `som-
 | Slot | Writer | Gloss | What a read returns |
 | --- | --- | --- | --- |
 | `som-place-name` | Caller | the name of the explored room | The name the caller stored. |
+| `som-safe-room` | Caller | t when this room is known to be safe | `t` when the caller knows the room is safe. `f` when the caller knows it is not. Empty when unknown. |
 
 ## Som-Room-Exit
 
@@ -346,6 +348,17 @@ The caller asserts `som-route-from` and `som-route-to`. `som-route-found` and `s
 | `som-route-exits` | Rule | the exits to take, in order | The first sequence in `som-route-found`. `(:seq)` when the two rooms are the same. Empty when no connection is known. |
 
 Each room contributes the first exit, in that room's listed order, whose far room is the destination or can continue to it. An exit back to the room already being searched is skipped. An exit whose far room is not on the situation's `som-explored-room` seq is skipped. An exit with no `som-exit-to` is not a step. `som-requires-open` and `som-requires-unlock` stay on the exit. The seq does not add a command for either flag.
+
+## Safe-room conclusions on Som-Safe-Room-View
+
+The caller asserts `som-safe-room` on the explored room and may assert `som-safe-room-area` on the view. `som-safe-room-in-area`, `som-safe-area`, and `som-safe-room-needs-evidence` are conclusions. Their paired slots are `som-safe-room-in-area-rule`, `som-safe-area-rule`, and `som-safe-room-needs-evidence-rule`. After an index, a flag, or an area link changes, the caller asks with a new `Som-Safe-Room-View`.
+
+| Slot | Writer | Gloss | What a read returns |
+| --- | --- | --- | --- |
+| `som-safe-room-area` | Caller | the area whose known safe rooms are asked | The area the caller named. Empty when the room list was not asked. |
+| `som-safe-room-in-area` | Rule | indexed safe rooms in the asked area, in caller order | The `:seq` of indexed rooms in that area whose `som-safe-room` is `t`. `(:seq)` when the area was asked and none qualify, or when the index is missing or empty. Nil when no area was asked. |
+| `som-safe-area` | Rule | areas named by an indexed safe room, in first-room order | The `:seq` of those areas, once each, in the order of the first indexed safe room that names them. `(:seq)` when none qualify, or when the index is missing or empty. |
+| `som-safe-room-needs-evidence` | Rule | indexed safe rooms that name no area | The `:seq` of indexed rooms whose `som-safe-room` is `t` and whose `som-room-in-area` is empty. `(:seq)` when every indexed safe room has an area, or when the index is missing or empty. |
 
 ## Skeletons
 

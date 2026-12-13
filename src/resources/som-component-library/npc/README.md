@@ -24,7 +24,7 @@ The four services behind `mota` are identified by the later command that finds t
 
 ROM's special functions were examined and left on the mobile. `spec_breath_any`, `spec_breath_acid`, `spec_breath_fire`, `spec_breath_frost`, `spec_breath_gas`, `spec_breath_lightning`, `spec_cast_adept`, `spec_cast_cleric`, `spec_cast_judge`, `spec_cast_mage`, `spec_cast_undead`, `spec_executioner`, `spec_fido`, `spec_guard`, `spec_janitor`, `spec_mayor`, `spec_poison`, `spec_thief`, `spec_nasty`, `spec_troll_member`, `spec_ogre_member`, and `spec_patrolman` are behaviors of a mobile. Consider returns a kill verdict for them unless the mobile also has a shop or one of the four protected act bits. A guard stays a mobile. `spec_cast_adept` does not by itself make a healer.
 
-A safe room, a pet, and a charmed creature are protected by the same consider path. The pet and the charmed creature are types on this package so they stay out of an attack. The safe room is not a type.
+A safe room, a pet, and a charmed creature are protected by the same consider path. The pet and the charmed creature are types on this package so they stay out of an attack. The safe room is not a type. The caller records that room on the explored room with `som-safe-room`. The [route guide](../route/README.md) answers which indexed rooms in an area are safe, and which areas those rooms name.
 
 ## Assert the beings in the player's situation
 

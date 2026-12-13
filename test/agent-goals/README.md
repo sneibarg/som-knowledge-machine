@@ -148,7 +148,7 @@ loop carrying every output into the next event.
 
 ## Required inputs and coverage still absent
 
-The tests load the 81 `.km` files under `src/resources/som-component-library`,
+The tests load the 82 `.km` files under `src/resources/som-component-library`,
 including its fifteen inference-chain folders, and the shipped core `Goal.km`.
 The library composition checks assert the vocabulary, inverses, fluent slots,
 and independence from the core Goal/Event model. The gear, practice, and

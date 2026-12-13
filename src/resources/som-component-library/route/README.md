@@ -3,8 +3,10 @@
 This package answers which known exits connect an origin room to a destination.
 The player asserts explored rooms and their outgoing exits inside its
 `Som-Agentic-Player` situation. A `Som-Route` request returns exit objects in
-travel order. The caller decides whether traveling serves its goal, checks
-current prerequisites, sends commands, and observes the result.
+travel order. A `Som-Safe-Room-View` names the indexed rooms in one area that
+are known to be safe, and the areas those rooms name. The caller decides
+whether traveling serves its goal, checks current prerequisites, sends
+commands, and observes the result.
 
 Load the complete `src/resources/som-component-library` with `(load-lib)`.
 The player-situation class comes from the situation package. Routing does not
@@ -14,12 +16,13 @@ aggressive mobiles wander areas on a named route.
 
 | File | Responsibility |
 | --- | --- |
-| `Som-Explored-Room.km` | Room identities and caller-supplied `som-place-name`. |
+| `Som-Explored-Room.km` | Room identities, caller-supplied `som-place-name`, and `som-safe-room`. |
 | `Som-Room-Exit.km` | Exit direction, destination, and open/unlock prerequisites. |
 | `som-player-room.km` | The player's ordered `som-explored-room` sequence and inverse. |
 | `som-explored-exit.km` | Each room's ordered `som-room-exit` sequence and inverse. |
 | `som-room-area.km` | `som-room-in-area`, the one area of an explored room, and its inverse. |
 | `Som-Route.km` | Route requests, search context, and path conclusions. |
+| `Som-Safe-Room-View.km` | Indexed safe rooms in one area, and the areas those rooms name. |
 
 ## Assert the map in the player's situation
 
@@ -212,3 +215,47 @@ termination for arbitrary recursive inputs, or successful execution of door and
 movement commands. See the [library guide](../README.md) for prompt and loading
 instructions and the [object catalog](../../../../docs/reference/som-component-architecture/objects.md)
 for the complete vocabulary.
+
+## Safe rooms
+
+`som-safe-room` is a fact on the explored room. `t` means the caller knows the room is safe. `f` means the caller knows it is not. An empty flag is unknown. Consider can report `Not in this room.` The npc package stores that line as the mark `room` on the being. The caller copies the room fact here. This view does not read `som-consider-mark`.
+
+A room counts when it is on `som-explored-room` and `som-safe-room` is `t`. `som-room-in-area` is the one area of that room. Replace the index, the flag, or the area link with `now-has`.
+
+```lisp
+(in-situation *PlayerA
+  (*Grove has (instance-of (Som-Area))))
+(in-situation *PlayerA
+  (*Temple has (instance-of (Som-Explored-Room))
+               (som-place-name ("Temple"))
+               (som-room-in-area (*Grove))
+               (som-safe-room (t))))
+(in-situation *PlayerA
+  (*Altar has (instance-of (Som-Explored-Room))
+              (som-place-name ("Altar"))
+              (som-room-in-area (*Grove))
+              (som-safe-room (t))))
+(in-situation *PlayerA
+  (*PlayerA has (som-explored-room ((:seq *Temple *Altar)))))
+(in-situation *PlayerA
+  (*Grove-ask has (instance-of (Som-Safe-Room-View))
+                  (som-safe-room-area (*Grove))))
+(in-situation *PlayerA
+  (*Areas has (instance-of (Som-Safe-Room-View))))
+(in-situation *PlayerA (the som-safe-room-in-area of *Grove-ask))
+; => ((:seq *Temple *Altar))
+(in-situation *PlayerA (the som-safe-area of *Areas))
+; => ((:seq *Grove))
+```
+
+These contracts follow [Conclusion Driven Development](../../../../docs/reference/ConclusionDrivenDevelopment.md). The consumer is an agent choosing a room or an area that is known to be safe. Class rules stay in `*Global`. Evidence and computed values stay in the player's situation.
+
+| Conclusion | Question and evidence | Selection, absence, and limits |
+| --- | --- | --- |
+| `som-safe-room-in-area` | Which indexed rooms in `som-safe-room-area` have `som-safe-room` `t`? | Caller order on `som-explored-room`. `(:seq)` means the area was asked and none qualify, or the index is missing or empty. Nil means no area was asked. A room off the index stays out. |
+| `som-safe-area` | Which areas are named by an indexed safe room? | The area of the first such room, then each later new area, in room order. `(:seq)` means none, or the index is missing or empty. The same area is listed once. |
+| `som-safe-room-needs-evidence` | Which indexed safe rooms name no area? | Caller order. `(:seq)` means every indexed safe room has an area, or the index is missing or empty. |
+
+The first read of a view keeps that answer. After an index, a flag, or an area link changes, ask a new `Som-Safe-Room-View`. The level directive, the path search, and the aggression view do not read these conclusions.
+
+Run `clojure -M:test -n som.km.safe-room-goal-test` from the repository root. The catalog covers two safe rooms in one area, a known-unsafe room, an unset flag, a second area, a safe room that is not on the index, an area with no safe room, a safe room with no area, a view with no asked area, a missing index, an empty index, and a second player. Replacing a flag with `now-has` leaves the first view's sequences in place.

@@ -177,7 +177,7 @@
            "Som-Personality" "Som-Practice-Room" "Som-Practice-State"
            "Som-Social-Connection" "Som-Weapon-Skill" "som-known-area"
            "som-player-command" "Som-Explored-Room" "Som-Room-Exit"
-           "Som-Route" "som-explored-exit" "som-player-room"
+           "Som-Route" "Som-Safe-Room-View" "som-explored-exit" "som-player-room"
            "Som-Mobile" "Som-Mobile-Choice" "som-player-mobile"
            "Som-Aggression-View" "som-wander-area" "som-room-area"
            "Som-Gear-State" "Som-Gear-Projection" "Som-Gear-Source" "Som-Gear-Step" "Som-Regear-Task" "Som-Regear-Choice" "Som-Regear-Request" "som-player-gear-source" "som-player-gear-state"
@@ -267,7 +267,7 @@
   (let [files (->> (io/file agent-dir)
                    file-seq
                    (filter #(and (.isFile %) (str/ends-with? (.getName %) ".km"))))]
-    (is (= 81 (count files)))
+    (is (= 82 (count files)))
     (doseq [file files
             :let [text (slurp file)]]
       (is (not (str/includes? text "anonymous-instancep")) (.getName file))

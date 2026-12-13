@@ -151,6 +151,10 @@ An exit back to the room already being searched is skipped. An exit whose far ro
 
 `som-requires-open` and `som-requires-unlock` stay on the exit. The seq does not insert `open` or `unlock`. After the exits change, the caller asks with a new `Som-Route`. Replacing the room's exit seq uses `now-has`.
 
+## Safe rooms
+
+`som-safe-room` is `t` when the caller knows an explored room is safe, and `f` when the caller knows it is not. The room is known when it sits on `som-explored-room`. `som-safe-room-in-area` keeps the indexed rooms in `som-safe-room-area` whose flag is `t`, in caller order. `som-safe-area` keeps the area of the first such room, then each later new area. An indexed safe room with no `som-room-in-area` is `som-safe-room-needs-evidence`. A room off the index stays out of every sequence. Consider's mark `room` stays on the being. The caller copies that observation onto the room. The path rules do not read the flag. Ask a new `Som-Safe-Room-View` after an index, a flag, or an area link changes.
+
 ## Remembered mobile experience sources
 
 The level view first establishes `som-mobile-search-status`. Only an active,

@@ -1,6 +1,6 @@
 # Vocabulary
 
-Forty-eight classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`. Thirty-two relations are `N-to-1` slots whose inverse is declared beside them. The slots this library declares are `*Fluent`. A conclusion is written in one `(every ... has ...)` so two files do not store two values on the same slot. Nine legacy classes remain declarations without behavior of their own; shared gear and alignment fields can support caller assessments and re-gearing. `Som-Alignment` still has no rule of its own. The alignment package reads the creation choice and the score frame. Personality conclusions are on `Som-Personality-View`. Fiscal conclusions are on `Som-Fiscal-View`. Train conclusions are on `Som-Train-View`. The train view reads `Som-Learned-Ability`. Npc conclusions are on `Som-Npc-View`.
+Forty-nine classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`. Thirty-two relations are `N-to-1` slots whose inverse is declared beside them. The slots this library declares are `*Fluent`. A conclusion is written in one `(every ... has ...)` so two files do not store two values on the same slot. Nine legacy classes remain declarations without behavior of their own; shared gear and alignment fields can support caller assessments and re-gearing. `Som-Alignment` still has no rule of its own. The alignment package reads the creation choice and the score frame. Personality conclusions are on `Som-Personality-View`. Fiscal conclusions are on `Som-Fiscal-View`. Train conclusions are on `Som-Train-View`. The train view reads `Som-Learned-Ability`. Npc conclusions are on `Som-Npc-View`. Safe-room conclusions are on `Som-Safe-Room-View`.
 
 This note is the caller-facing list. Every declared frame, including the helper conclusions and every `*-rule` slot, is in [Objects](objects.md).
 
@@ -149,6 +149,7 @@ The caller asserts each room the character has been in, and the directions that 
 | Slot | Who writes it | Meaning |
 | --- | --- | --- |
 | `som-place-name` | Caller | The name of the explored room. |
+| `som-safe-room` | Caller | `t` when this room is known to be safe. `f` when it is known not to be. Empty when unknown. |
 | `som-exit-direction` | Caller | The direction this exit allows. |
 | `som-exit-to` | Caller | The explored room this direction enters. Empty when the far room is unknown. |
 | `som-requires-open` | Caller | `t` when the door must be opened. Empty means that step is not required. |
@@ -157,6 +158,8 @@ The caller asserts each room the character has been in, and the directions that 
 A locked door has both flags. A closed door has the open flag.
 
 `som-route-from` and `som-route-to` are the two rooms the caller asks about. `som-route-exits` is the `:seq` of exits to take, in that order. The same room at both ends is `(:seq)`. No known connection leaves the slot empty. An exit that must be opened or unlocked stays in the seq. The conclusion does not add a command for either flag.
+
+`Som-Safe-Room-View` reads `som-safe-room` and `som-room-in-area` on `som-explored-room`. `som-safe-room-area` is the area whose rooms are asked. `som-safe-room-in-area` is those indexed rooms whose flag is `t`, in caller order. `som-safe-area` is each area named by such a room, once, in the order of the first such room. `som-safe-room-needs-evidence` is an indexed safe room that names no area. `(:seq)` means none. Nil on the room list means no area was asked. A room off the index stays out. Ask a new view after an index, a flag, or an area link changes.
 
 ## Skeletons
 
