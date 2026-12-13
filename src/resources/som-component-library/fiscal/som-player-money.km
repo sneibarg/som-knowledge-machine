@@ -1,0 +1,16 @@
+;; som-player-money.km
+;; Gold and silver carried in this player's situation.
+;; 0 is a count. A missing count or a negative count is a gap.
+;; These slots are the fiscal purse. som-gear-coins stays the gear integer.
+
+(som-gold has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("gold coins carried")))
+
+(som-silver has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("silver coins carried")))

@@ -1,6 +1,6 @@
 # Vocabulary
 
-Thirty classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`. Fourteen relations are `N-to-1` slots whose inverse is declared beside them. The slots this library declares are `*Fluent`. A conclusion is written in one `(every ... has ...)` so two files do not store two values on the same slot. Nine legacy classes remain declarations without behavior of their own; shared gear and alignment fields can support caller assessments and re-gearing.
+Forty-eight classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`. Thirty-two relations are `N-to-1` slots whose inverse is declared beside them. The slots this library declares are `*Fluent`. A conclusion is written in one `(every ... has ...)` so two files do not store two values on the same slot. Nine legacy classes remain declarations without behavior of their own; shared gear and alignment fields can support caller assessments and re-gearing. `Som-Alignment` still has no rule of its own. The alignment package reads the creation choice and the score frame. Personality conclusions are on `Som-Personality-View`. Fiscal conclusions are on `Som-Fiscal-View`. Train conclusions are on `Som-Train-View`. The train view reads `Som-Learned-Ability`. Npc conclusions are on `Som-Npc-View`.
 
 This note is the caller-facing list. Every declared frame, including the helper conclusions and every `*-rule` slot, is in [Objects](objects.md).
 
@@ -12,7 +12,7 @@ This note is the caller-facing list. Every declared frame, including the helper 
 | --- | --- | --- |
 | `som-bootstrap` | Caller | `t` when this player's bootstrap has completed. Empty until then. |
 
-`Som-Level-Goal` is the goal the view is judged against.
+`Som-Level-Goal` is the goal the view is judged against. The [level guide](../../../src/resources/som-component-library/level/README.md) defines the view.
 
 | Slot | Who writes it | Meaning |
 | --- | --- | --- |
@@ -118,7 +118,7 @@ This note is the caller-facing list. Every declared frame, including the helper 
 
 ## Som-Area
 
-The caller asserts one area. `som-explored` is `t` when this character has been there. Empty means the area was listed and not explored. `som-level-low` and `som-level-high` are the two ends of a range such as `1-5`.
+The caller asserts one area. `som-explored` is `t` when this character has been there. Empty means the area was listed and not explored. `som-level-low` and `som-level-high` are the two ends of a range such as `1-5`. The [area guide](../../../src/resources/som-component-library/area/README.md) defines the choice.
 
 | Slot | Who writes it | Meaning |
 | --- | --- | --- |
@@ -130,7 +130,7 @@ The caller asserts one area. `som-explored` is `t` when this character has been 
 
 ## Som-Known-Command
 
-The caller asserts one command inside the player's situation. `som-command-category` and `som-command-help` may be empty. A blank category leaves the heading to the SUMMARY row for that name. `where` and `delete` are the strings `"where"` and `"delete"`.
+The caller asserts one command inside the player's situation. `som-command-category` and `som-command-help` may be empty. A blank category leaves the heading to the SUMMARY row for that name. `where` and `delete` are the strings `"where"` and `"delete"`. The [command guide](../../../src/resources/som-component-library/command/README.md) defines the choice.
 
 | Slot | Who writes it | Meaning |
 | --- | --- | --- |
@@ -160,12 +160,11 @@ A locked door has both flags. A closed door has the open flag.
 
 ## Skeletons
 
-These classes subclass `Thing`. The caller may assert them. No conclusion reads them, and none of them has a rule.
+These classes subclass `Thing`. The caller may assert them. The train view reads `Som-Learned-Ability` through `som-known-ability`. No conclusion reads the other classes in this list, and none of them has a rule. The [practice guide](../../../src/resources/som-component-library/practice/README.md) stores the practice listing, the gain rows, and the room marks.
 
 | Class | Slots |
 | --- | --- |
 | `Som-Social-Connection` | `som-bond-name`, `som-standing`, `som-pending`, `som-pending-text`, `som-last-utterance`, `som-turns`, `som-last-room`, `som-bond-company` |
-| `Som-Personality` | `som-personality-name`, `som-bearing`, `som-personality-company`, `som-manner` |
 | `Som-Gear-Piece` | `som-short`, `som-keyword`, `som-location`, `som-worn-slot`, `som-slot-index`, `som-holder`, `som-look-result`, `som-description`, `som-comparison`, `som-compared-to`, `som-enchant`, `som-gear-kind`, `som-weapon-type`, `som-wield-band`, `som-object-level`, `som-level-block`, `som-alignment-known`, `som-alignment-block`, `som-rejects` |
 | `Som-Gear-Report` | `som-speaker`, `som-report-text`, `som-claim`, `som-reported-type` |
 | `Som-Weapon-Skill` | `som-weapon-skill-name`, `som-weapon-percent` |
@@ -217,3 +216,51 @@ state, cost, and observation context. `Som-Gear-Projection`, `Som-Gear-Step`,
 `Som-Regear-Task`, and `Som-Regear-Choice` hold predictions, proposals, and
 planning dependencies. All new slots are fluent. The [gear guide](../../../src/resources/som-component-library/gear/README.md)
 defines typed inputs, all public conclusion contracts, and execution limits.
+
+## Food and drink sources
+
+Hunger and thirst stay with the caller. The caller asserts known shops, foods, and drinks. There is no hunger slot and no thirst slot.
+
+`Som-Provision-Shop` holds `som-shop-name`, `som-shop-room`, `som-shop-vessel`, and `som-shop-keeper`. The keeper, when set, is an indexed `Som-Npc` whose consider mark is `shopkeeper`. The vessel slot is one sequence of container-name strings. Unset and `(:seq)` sell no known container. `Som-Food-Source` holds `som-food-name` and `som-supply-shop`. `Som-Drink-Source` holds `som-drink-name`, `som-drink-means` (`buy` or `fill`), `som-drink-vessel` (one string), and `som-fountain-room`.
+
+`som-known-shop`, `som-known-food`, and `som-known-drink` are ordered sequences on the player situation. Replace each one with `now-has`.
+
+`Som-Provision-View` answers `som-open-shop`, `som-food-supply`, `som-drink-supply`, and `som-provision-needs-evidence`. A food is complete when its shop is open. A bought drink uses the same shop test. A filled drink needs a fountain room, a container name other than `""`, and an open shop whose vessel sequence contains that name. An open shop has a room, and a named keeper is a shopkeeper. The [provision guide](../../../src/resources/som-component-library/provision/README.md) defines the contracts and the waterskin example.
+
+## Considered beings
+
+The caller asserts `som-npc-name`, `som-consider-mark`, and, for the Mota line, `som-npc-type` on each `Som-Npc`. `som-known-npc` is the ordered sequence of those frames. Replace it with `now-has`.
+
+`som-consider-mark` is `shopkeeper`, `mota`, `pet`, `charmed`, `mobile`, `room`, or `refused`. `som-npc-type` is `shopkeeper`, `healer`, `trainer`, `practicer`, `changer`, `pet`, or `charmed`. `mota` is the consider sentence shared by a healer, a trainer, a practicer, and a changer.
+
+`Som-Npc-View` answers `som-unattackable`, `som-attackable`, and `som-npc-needs-evidence`. The [npc guide](../../../src/resources/som-component-library/npc/README.md) defines the contracts.
+
+## Alignment
+
+The caller asserts `som-alignment-choice` (`good`, `neutral`, or `evil`) at bootstrap. `som-score-alignment` links the player to one `Som-Alignment`. The word, the integer, and the side stay on that frame. The caller asserts the side. Replace the link with `now-has`.
+
+`som-mobile-side`, `som-mobile-alignment`, and `som-no-align` are evidence on `Som-Mobile`. `som-no-align` `t` means a defeat does not change alignment.
+
+`Som-Alignment-View` answers `som-maintained-side`, `som-excluded-mobile`, and `som-alignment-needs-evidence`. `som-excluded-area` and `som-aligned-area` are on `Som-Goal-View`. The creation choice wins over the score side. When both integers are known, the direction is the server's alignment change across a gap of 500. Otherwise the side symbol is used. A mobile with neither fact is excluded and listed for evidence. The [alignment guide](../../../src/resources/som-component-library/alignment/README.md) defines the contracts.
+
+## Personality
+
+The caller asserts `som-emotional-tendency` (`joy`, `anger`, `fear`, or `calm`) and `som-social-proclivity` (`friendly` or `using`) on one `Som-Personality`. `som-character-personality` links the player to that frame. `som-personality-company` may be `solo`, `civil`, or `companion`. An empty company is its own case. `som-personality-name`, `som-bearing`, and `som-manner` stay on the frame for the speech disposition.
+
+`Som-Personality-View` answers `som-connection-form`, `som-connection-manner`, `som-join-likelihood`, `som-role-play`, and `som-personality-needs-evidence`. The [personality guide](../../../src/resources/som-component-library/personality/README.md) defines the contracts.
+
+## Fiscal
+
+The caller asserts `som-gold` and `som-silver` on the player situation. One gold is 100 silver. `som-known-jeweler` is the ordered sequence of `Som-Jewel-Shop`. A jewelry shop reuses `som-shop-name` and `som-shop-room` and is not a member of `som-known-shop`. `som-known-gem` is the ordered sequence of `Som-Gemstone`. `som-gem-shop` points an offer at the shop that sells it. `som-gem-held` `t` means the gemstone is carried. `som-gem-worth`, `som-gem-weight`, and `som-gem-price` are the caller's numbers. `som-fiscal-goal` may link a `Som-Fiscal-Goal` whose `som-wealth-target` and `som-weight-ceiling` are optional.
+
+`Som-Fiscal-View` answers `som-coin-silver`, `som-coin-weight`, `som-held-worth`, `som-held-weight`, `som-wealth-silver`, `som-wealth-weight`, `som-wealth-met`, `som-weight-met`, `som-light-gem`, and `som-fiscal-needs-evidence`. The [fiscal guide](../../../src/resources/som-component-library/fiscal/README.md) defines the contracts.
+
+## Class and race
+
+The caller asserts `som-race-name` (`human`, `elf`, `dwarf`, or `giant`), `som-class-primary`, and `som-race-primary` on one `Som-Race`. `som-race-primary` is one `:seq` in caller order. `(:seq)` means the race has no primary of its own. An unset slot is incomplete. `som-character-class` links the player to a `Som-Class`, which declares no slot. `som-character-race` links the player to the race. The train rules read the race link. They do not read the class link, and they do not read `som-class-name`. The [class and race guide](../../../src/resources/som-component-library/class-race/README.md) lists the primes the caller copies.
+
+## Train
+
+The caller asserts `som-stat-name`, `som-stat-current`, and `som-stat-maximum` on each `Som-Stat`. `som-known-stat` is the ordered sequence of those frames. `som-known-ability` is the ordered sequence of `Som-Learned-Ability`. Replace either sequence with `now-has`.
+
+`Som-Train-View` answers `som-stat-gap`, `som-skill-gap`, `som-stat-order`, `som-skill-order`, `som-train-order`, and `som-train-needs-evidence`. Wisdom is first while it is short of its maximum. The [train guide](../../../src/resources/som-component-library/train/README.md) defines the contracts.

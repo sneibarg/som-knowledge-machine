@@ -1,0 +1,7 @@
+;; Som-Jewel-Shop.km
+;; One jewelry shop the caller knows about.
+;; The name and the room reuse som-shop-name and som-shop-room.
+;; A shop with a room and no gemstones is still a known shop.
+;; A shop with no room is a gap.
+
+(Som-Jewel-Shop has (superclasses (Thing)))

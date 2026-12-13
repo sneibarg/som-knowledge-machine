@@ -1,12 +1,12 @@
 # Springs of MUD component library
 
-This directory is a Knowledge Machine component library for Springs of MUD. It answers one level-goal question: a score, a death, or a view of the current room. It names the explored area that shortens the time to the next level, the learned commands that serve a goal, and the exploration attempts those commands produce. It names the exits to take from one explored room to another. The caller keeps the clock and sends the line.
+This directory is a Knowledge Machine component library for Springs of MUD. It answers one level-goal question: a score, a death, or a view of the current room. It names the explored area that shortens the time to the next level, the learned commands that serve a goal, and the exploration attempts those commands produce. It names the exits to take from one explored room to another. It names the known food and drink sources that are complete enough to use. It names the mobiles and areas that would move the character's alignment. It names the offered gemstones whose price lowers the weight of carried wealth. It names the order in which stats and skills are raised. Wisdom is first while it is short of its maximum. The caller keeps the clock and sends the line.
 
 `(load-lib)` with no directory still reads the shipped library in `src/resources/km-component-library`. Load this directory by path. The slot list, pace bands, notch steps, and hunt rules are in [docs/reference/som-component-architecture](../../../docs/reference/som-component-architecture/README.md). Every class, relation, inverse, conclusion, helper, and rule slot is named in [objects.md](../../../docs/reference/som-component-architecture/objects.md).
 
 ## What was added
 
-Forty-seven `.km` files, in nine folders. Each folder is one inference chain. The chains are described in the architecture note under Conclusion driven development. Thirty classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`, one situation for each agentic player. Fourteen relations connect a view to its goal, its progress, its mobile readings, its areas, and the directive it licenses, connect a situation to the commands learned at bootstrap and to the rooms that have been explored, and connect an explored room to the exits it allows and to the area it is in, and connect a player to remembered mobiles, a mobile to its last-known room, and a mobile to the areas it wanders, and a player to gear-source observations and its current confirmed gear state. Nine legacy classes retain declarations without behavior of their own. The gear package now reads the existing piece and goal vocabulary, including shared alignment metadata. The shipped `Goal` class stays an `Event`. These classes do not subclass it, and they do not reuse `has-goal`, `objective`, `agent`, `Action`, or `Planning`.
+Eighty-one `.km` files, in fifteen folders. Each folder is one inference chain. The chains are described in the architecture note under Conclusion driven development. Forty-eight classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`, one situation for each agentic player. Thirty-two relations connect a view to its goal, its progress, its mobile readings, its areas, and the directive it licenses, connect a situation to the commands learned at bootstrap and to the rooms that have been explored, and connect an explored room to the exits it allows and to the area it is in, and connect a player to remembered mobiles, a mobile to its last-known room, and a mobile to the areas it wanders, and a player to gear-source observations and its current confirmed gear state, and connect a player to known shops, foods, and drinks, a food or a bought drink to the shop that sells it, a shop to its room, and a filled drink to its fountain room, and connect a player to the latest score alignment, and connect a player to the personality whose features the view reads, and connect a player to known jewelry shops and gemstones, a gemstone to the jewelry shop that sells it, and a fiscal view to its fiscal goal, and connect a player to a class and to a race, and connect a player to known stats and to learned abilities, and connect a player to the beings it has considered, and a provision shop to the shopkeeper who keeps it. Nine legacy classes retain declarations without behavior of their own. The gear package now reads the existing piece and goal vocabulary, including shared alignment metadata. `Som-Alignment` remains that declaration. The alignment package excludes mobiles and areas. The personality view answers how a connection is formed, how often a clan or guild role would be taken, and how a role is played. The fiscal view answers which offered gemstones lower the weight of carried wealth. The train view orders the stats and skills still to raise, wisdom first. The npc view names the beings consider says cannot be attacked, and the beings consider says are mobiles. The shipped `Goal` class stays an `Event`. These classes do not subclass it, and they do not reuse `has-goal`, `objective`, `agent`, `Action`, or `Planning`.
 
 | File | What it declares |
 | --- | --- |
@@ -37,13 +37,47 @@ Forty-seven `.km` files, in nine folders. Each folder is one inference chain. Th
 | `mobile/som-wander-area.km` | `som-wander-area` / `som-wander-area-of`. The areas one mobile wanders. |
 | `mobile/Som-Mobile-Choice.km` | Experience sources, evidence gaps, reachable sources, target, destination, and route on the goal view. |
 | `mobile/Som-Aggression-View.km` | Aggressive mobiles, and which wanderers cover areas on a named route. |
+| `provision/Som-Provision-Shop.km` | One shop, its room, and the fillable containers it sells. |
+| `provision/Som-Food-Source.km` | One food a shop sells. |
+| `provision/Som-Drink-Source.km` | One drink bought at a shop or filled from a fountain. |
+| `provision/som-supply-shop.km` | `som-supply-shop` / `som-supply-shop-of`. The shop that sells this food or bought drink. |
+| `provision/som-player-shop.km` | The player situation's ordered `som-known-shop` sequence. |
+| `provision/som-player-food.km` | The player situation's ordered `som-known-food` sequence. |
+| `provision/som-player-drink.km` | The player situation's ordered `som-known-drink` sequence. |
+| `provision/Som-Provision-View.km` | Complete food sources, complete drink sources, and the records still missing an open shop. |
+| `npc/Som-Npc.km` | One considered being: name, consider mark, and service type. |
+| `npc/som-player-npc.km` | The player situation's ordered `som-known-npc` sequence. |
+| `npc/Som-Npc-View.km` | Beings consider says cannot be attacked, beings consider says are mobiles, and the records whose type is still open. |
+| `alignment/som-alignment-choice.km` | The side selected at character creation. |
+| `alignment/som-player-alignment.km` | `som-score-alignment` / `som-score-alignment-of`. The latest score alignment. |
+| `alignment/som-mobile-align.km` | A remembered mobile's side, integer, and no-align flag. |
+| `alignment/Som-Alignment-View.km` | Excluded mobiles, the evidence they still need, and the projected areas and fitting areas that remain. |
+| `personality/som-player-personality.km` | `som-character-personality` / `som-character-personality-of`. The personality asserted for this player. |
+| `personality/Som-Personality-View.km` | How a connection is formed, how often a clan or guild role would be taken, and how a role is played. |
+| `fiscal/som-player-money.km` | `som-gold` and `som-silver` on the player situation. |
+| `fiscal/Som-Jewel-Shop.km` | One jewelry shop. The name and the room reuse the shop slots. |
+| `fiscal/som-player-jeweler.km` | The player situation's ordered `som-known-jeweler` sequence. |
+| `fiscal/Som-Gemstone.km` | One gemstone: name, worth, weight, price, and whether it is carried. |
+| `fiscal/som-gem-shop.km` | `som-gem-shop` / `som-gem-shop-of`. The jewelry shop that sells this gemstone. |
+| `fiscal/som-player-gem.km` | The player situation's ordered `som-known-gem` sequence. |
+| `fiscal/Som-Fiscal-Goal.km` | The wealth target and the weight ceiling a purchase is judged against. |
+| `fiscal/som-player-fiscal.km` | `som-fiscal-goal` / `som-fiscal-goal-of`. The view is judged against the fiscal goal. |
+| `fiscal/Som-Floor.km` | The nonnegative integer quotient used for coin counts. |
+| `fiscal/Som-Purse.km` | A silver total split into gold and silver, and the weight of that split. |
+| `fiscal/Som-Fiscal-View.km` | Wealth in silver, the weight of that wealth, and the gemstones that lighten it. |
+| `class-race/Som-Class.km` | The class frame. It declares no slot. The class primary is asserted on the race. |
+| `class-race/Som-Race.km` | The race name, the class primary, and the race primaries in caller order. |
+| `class-race/som-player-race.km` | `som-character-class` and `som-character-race`. The train rules read the race. |
+| `train/Som-Stat.km` | One attribute: name, current value, and the maximum the caller asserts. |
+| `train/som-player-train.km` | `som-known-stat` and `som-known-ability`, each one sequence in caller order. |
+| `train/Som-Train-View.km` | The stat order, the skill order, and the evidence those orders still need. |
 
-The [gear package](gear/README.md) now includes source observations, confirmed snapshots, and conditional re-gearing strategies. Nine legacy classes across gear, practice, and personality retain declarations without behavior of their own.
+The [gear package](gear/README.md) now includes source observations, confirmed snapshots, and conditional re-gearing strategies. Nine legacy classes across gear, practice, and personality retain declarations without behavior of their own. The train view reads `Som-Learned-Ability`. The practice folder still has no rule.
 
 | File | What it declares |
 | --- | --- |
 | `personality/Som-Social-Connection.km` | One bond: standing, a pending reply, and company. |
-| `personality/Som-Personality.km` | Bearing, company, and manner. |
+| `personality/Som-Personality.km` | Bearing, company, manner, emotional tendency, and social proclivity. |
 | `gear/Som-Gear-Piece.km` | One studied piece, its slot, and player-specific usability evidence. |
 | `gear/Som-Gear-Report.km` | What one player said about a piece. |
 | `gear/Som-Weapon-Skill.km` | One weapon skill and its percent. |
@@ -54,7 +88,7 @@ The [gear package](gear/README.md) now includes source observations, confirmed s
 | `practice/Som-Practice-Room.km` | Whether one room accepted practice or gain. |
 | `gear/Som-Alignment.km` | The side read from score. |
 
-Load the library directory. The walk includes each chain folder. The view rules are split across `level/Som-Goal-View.km`, `level/Som-Level-Directive.km`, `area/Som-Area-Choice.km`, and `command/Som-Command-Choice.km`. The route conclusion is in `route/Som-Route.km`. The relations live in their own files. One file on its own does not answer a question.
+Load the library directory. The walk includes each chain folder. The view rules are split across `level/Som-Goal-View.km`, `level/Som-Level-Directive.km`, `area/Som-Area-Choice.km`, `command/Som-Command-Choice.km`, `alignment/Som-Alignment-View.km`, `personality/Som-Personality-View.km`, `fiscal/Som-Fiscal-View.km`, and `train/Som-Train-View.km`. The route conclusion is in `route/Som-Route.km`. The relations live in their own files. One file on its own does not answer a question.
 
 `som-kind` is `level` unless `som-kind-in` is set. `som-score-every` is `15` unless `som-score-every-in` is set. `(the text-gen of *Goal)` is one sentence, for example "The level goal is level 5 at bold."
 
@@ -70,7 +104,7 @@ clojure -M:repl
 KM> (load-lib "src/resources/som-component-library" :silent t)
 ```
 
-`:silentp t` is the same flag. The answer is the list of forty-seven pathname-names. `:errors` is empty when the directory loads.
+`:silentp t` is the same flag. The answer is the list of eighty-one pathname-names. `:errors` is empty when the directory loads.
 
 `startup.sh` and `startup.cmd`, from the repository root, start the prompt and load the shipped library and then this directory. The shipped library takes several minutes.
 
@@ -97,6 +131,8 @@ clojure -M:test -n som.km.som-agent-goal-test
 ```
 
 ## How to ask
+
+The [level guide](level/README.md) asserts one goal and one projection, and reads the pace, the notch, and the directive the first hunt rule licenses. [RULES.md](level/RULES.md) traces the pace, notch, and hunt expressions.
 
 One query answers one event. Build three frames on the loaded knowledge base.
 
@@ -170,6 +206,8 @@ When that player's bootstrap has completed, assert it in the same situation:
 
 ## Explored areas
 
+The [area guide](area/README.md) stores the areas listing on the projection and names the explored area whose range contains the character's level.
+
 `som-areas-known` still means the areas listing has been stored. It does not say the character has been there. Assert each area on the projection, inside the player's situation. `som-explored` is `t` when the caller asserts that this character has been in that area. Leave it empty when the area was only listed.
 
 ```
@@ -203,9 +241,11 @@ Until a situation is entered, a query in `*Global` reads the values stored there
 
 ## Learned commands
 
+The [command guide](command/README.md) stores the commands learned at bootstrap and names the ones that serve the asked goal, and the exploration attempts hunt rules 10 and 12 send.
+
 Bootstrap asserts each learned command inside the player's situation, then one `:seq` on that situation. The file is `som-player-command.km`. On a case-insensitive volume `som-known-command.km` is the class file `Som-Known-Command.km`.
 
-A stored category is the heading. A blank category uses the SUMMARY heading for that name. `consider` is not on that index. Its blank heading is `information / communication`. A stored category wins when it differs from the SUMMARY heading. The names `where` and `delete` are the strings `"where"` and `"delete"`. Those spellings are reserved as symbols. `quit`, `delete`, `murder`, `steal`, `password`, and `!` are not commands the catalog may return.
+A stored category is the heading. A blank category uses the SUMMARY heading for that name. The SUMMARY row for `consider` is `information / communication`. A stored category wins when it differs from the SUMMARY heading. The names `where` and `delete` are the strings `"where"` and `"delete"`. Those spellings are reserved as symbols. `quit`, `delete`, `murder`, `steal`, `password`, and `!` are not commands the catalog may return.
 
 ```
 (in-situation *PlayerA
@@ -240,7 +280,7 @@ Closed words such as `behind`, `on`, `open`, `cautious`, `steady`, and `bold` ar
 
 ## What the components leave out
 
-The engine has already applied four safety rules before this view is asked: danger at `play.flee_hp`, leave a threat the engine did not engage, stand after a position refusal, and an owed reply. A personality yield is absent. The separate gear query derives re-gearing strategies; the level hunt does not automatically select them. `som-gear-gate` is read only by hunt rule 1. Hunt rules 10 and 12 send `som-exploration-attempt`. The legacy declaration-only classes are not interpreted as new level, area, or command policies. The area choice does not change hunt rule 3.
+The engine has already applied four safety rules before this view is asked: danger at `play.flee_hp`, leave a threat the engine did not engage, stand after a position refusal, and an owed reply. A personality yield is absent from the level directive. Personality conclusions are a separate query. The separate gear query derives re-gearing strategies; the level hunt does not automatically select them. `som-gear-gate` is read only by hunt rule 1. Hunt rules 10 and 12 send `som-exploration-attempt`. The legacy declaration-only classes are not interpreted as new level, area, or command policies. The area choice does not change hunt rule 3.
 
 Rules 5 and 6 wait until a player proposal names the fight marker. `som-opponent-outlook` stays empty, and no rule reads it. A fighting view that misses rule 4 does not hold and does not flee for an opponent. A survey reading is rule 8. An idle fighting view with no mobiles and no exits is rule 14.
 
@@ -268,3 +308,35 @@ strategy through purchases and intermediate mobs while accounting for equipped
 prerequisites and one purse. Planning uses hypothetical states, leaves observed
 ownership unchanged, and reconsiders loss after death from a new confirmed
 snapshot. Examine-only sightings do not grant acquisition or combat permission.
+
+## Food and drink sources
+
+The [provision guide](provision/README.md) stores known shops, foods, and drinks in the player's situation. `som-food-supply` and `som-drink-supply` keep every complete source, in caller index order. A bought drink and a food each require an open shop. An open shop has a room. When `som-shop-keeper` is set, that keeper is an indexed NPC whose consider mark is `shopkeeper`. A filled drink requires a fountain room and a container name sold by an open shop. A waterskin is one of those container names. `(:seq)` means none of the indexed sources of that kind are complete. `som-provision-needs-evidence` lists the incomplete foods, then drinks, then shops that are not open. Hunger and thirst stay with the caller. The sequences name sources. The level hunt, the route search, the aggression view, and the regear planner do not read them.
+
+## Considered beings
+
+The [npc guide](npc/README.md) stores beings the caller has considered. `som-consider-mark` is the reason line from consider. `shopkeeper`, `mota`, `pet`, and `charmed` are `som-unattackable`. A kill verdict is `som-attackable`. `mota` is the shared sentence for a healer, a trainer, a practicer, and a changer, and the caller asserts which one. A safe room and the consider trailer do not classify the being. `(:seq)` means none. A being can stay unattackable while its type is still listed in `som-npc-needs-evidence`. The level directive does not read these conclusions. A shop names its keeper with `som-shop-keeper` when the caller has identified one.
+
+## Alignment
+
+The [alignment guide](alignment/README.md) stores the creation choice and the latest score alignment in the player's situation. `som-excluded-mobile` lists remembered mobiles whose defeat would move the side being kept. `som-optimal-area` ranks the fitting areas that remain after `som-excluded-area` removes an area whose placed nonplayers are all excluded. `som-reachable-mobile` omits an excluded mobile before it searches a route. A mobile gear source whose holder is excluded does not plan. Room, shop, and corpse sources stay eligible. When no side is asserted, those answers stay as they were. Wear restrictions stay on the gear package. The sequences name mobiles and areas. They do not name a command.
+
+## Practice
+
+The [practice guide](practice/README.md) stores the class, the train count, the practice listing, the `gain list` rows, and the room marks. The caller asserts every slot. A read returns that value. No rule chooses a session, buys an offer, or walks to a room.
+
+## Personality
+
+The [personality guide](personality/README.md) stores emotional tendency and social proclivity on the `Som-Personality` linked from the player's situation. `som-connection-form` names how a bond is formed. `som-connection-manner` names the emotional manner of that act. `som-join-likelihood` is `often`, `rarely`, or `never` for taking a role in a clan or guild. `som-role-play` names how the character plays a role. `som-personality-needs-evidence` lists a missing personality link, or a required feature the view does not recognize. Speech bearing, speech manner, and the bond record stay where they are. The answers name no command.
+
+## Fiscal
+
+The [fiscal guide](fiscal/README.md) stores gold, silver, jewelry shops, and gemstones in the player's situation. Silver is the wealth unit, and one gold is 100 silver. `som-wealth-silver` adds the coin total to the worth of carried gemstones. `som-wealth-weight` adds the carried weight of the asserted coin split to the weight of those gemstones. `som-light-gem` names offered gemstones whose shop price is paid in coins and whose purchase leaves a strictly lighter purse. `(:seq)` means the picture is complete and no offer qualifies. Nil means the coins or a carried gemstone are incomplete. `som-fiscal-needs-evidence` lists the gaps. The sequences name gaps and gemstones. They name no command. `som-gear-coins` stays the gear integer. Jewelry shops stay out of `som-known-shop`.
+
+## Class and race
+
+The [class and race guide](class-race/README.md) stores the class frame and the race in the player's situation. `som-class-primary` and `som-race-primary` are both asserted on the race. `(:seq)` means the race has no primary of its own. The train rules read `som-character-race`. They do not read `som-character-class` or `som-class-name`. No rule copies a primary from a table.
+
+## Train
+
+The [train guide](train/README.md) stores known stats and learned abilities in the player's situation. `som-stat-order` lists stats still short of the maximum the caller asserts, wisdom first, then the class primary, then the race primaries, then the other short stats. `som-skill-order` lists abilities whose done mark is `f` and whose group-only mark is `f`, in caller order. `som-train-order` appends those two sequences. `(:seq)` means that side is complete and nothing remains. Nil means that side is incomplete, and the combined order waits until both sides have an order. The level directive does not read these conclusions.

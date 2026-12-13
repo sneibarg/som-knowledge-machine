@@ -1,0 +1,223 @@
+;; Som-Personality-View.km
+;; How this character forms a social connection, how often they would take
+;; a role in a clan or guild, and how they play a role they hold.
+;; The caller asserts som-emotional-tendency and som-social-proclivity on the
+;; Som-Personality linked by som-character-personality.
+;; som-personality-company narrows connection and joining when it is solo,
+;; civil, or companion. An empty company is its own case.
+;; Bearing, speech manner, and the personality name stay unread.
+;; A trait is a feature of the person. The manner of the act is a second answer.
+;; Joining answers with often, rarely, or never. Joy lifts rarely to often
+;; and leaves never in place. Anger and fear lower often to rarely and
+;; rarely to never. Calm leaves the base in place.
+;; The bond record stays on Som-Social-Connection. These answers name no command.
+;; After a feature or the company axis changes, ask a new view.
+
+(Som-Personality-View has (superclasses (Thing)))
+
+(som-connection-form has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("how this character forms a bond")))
+(som-connection-form-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-connection-form")))
+
+(som-connection-manner has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("happily, heated, wary, or politely")))
+(som-connection-manner-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-connection-manner")))
+
+(som-join-likelihood has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("often, rarely, or never, for taking a role in a clan or guild")))
+(som-join-likelihood-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-join-likelihood")))
+
+(som-role-play has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("how this character plays a role")))
+(som-role-play-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-role-play")))
+
+(som-personality-needs-evidence has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("personality when the link is missing, otherwise each unrecognized required feature")))
+(som-personality-needs-evidence-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-personality-needs-evidence")))
+
+(every Som-Personality-View has
+  (som-connection-form ((the som-connection-form-rule of Self)))
+  (som-connection-manner ((the som-connection-manner-rule of Self)))
+  (som-join-likelihood ((the som-join-likelihood-rule of Self)))
+  (som-role-play ((the som-role-play-rule of Self)))
+  (som-personality-needs-evidence ((the som-personality-needs-evidence-rule of Self)))
+
+  (som-connection-form-rule
+    (((?p == (the som-character-personality of (curr-situation)))
+      and
+      (has-value (the som-social-proclivity of ?p))
+      and
+      (((the som-social-proclivity of ?p) = friendly)
+       or
+       ((the som-social-proclivity of ?p) = using))
+      and
+      (if (has-value (the som-personality-company of ?p))
+          then (if ((the som-personality-company of ?p) = companion)
+                   then (if ((the som-social-proclivity of ?p) = friendly)
+                            then accompany
+                            else enlist)
+                   else (if ((the som-personality-company of ?p) = civil)
+                            then (if ((the som-social-proclivity of ?p) = friendly)
+                                     then greet
+                                     else bargain)
+                            else (if ((the som-personality-company of ?p) = solo)
+                                     then (if ((the som-social-proclivity of ?p) = friendly)
+                                              then receive
+                                              else extract)
+                                     else nil)))
+          else (if ((the som-social-proclivity of ?p) = friendly)
+                   then offer
+                   else trade)))))
+
+  (som-connection-manner-rule
+    (((?p == (the som-character-personality of (curr-situation)))
+      and
+      (has-value (the som-emotional-tendency of ?p))
+      and
+      (if ((the som-emotional-tendency of ?p) = joy)
+          then happily
+          else (if ((the som-emotional-tendency of ?p) = anger)
+                   then heated
+                   else (if ((the som-emotional-tendency of ?p) = fear)
+                            then wary
+                            else (if ((the som-emotional-tendency of ?p) = calm)
+                                     then politely
+                                     else nil)))))))
+
+  (som-join-likelihood-rule
+    (((?p == (the som-character-personality of (curr-situation)))
+      and
+      (has-value (the som-social-proclivity of ?p))
+      and
+      (((the som-social-proclivity of ?p) = friendly)
+       or
+       ((the som-social-proclivity of ?p) = using))
+      and
+      (has-value (the som-emotional-tendency of ?p))
+      and
+      (((the som-emotional-tendency of ?p) = joy)
+       or
+       (((the som-emotional-tendency of ?p) = anger)
+        or
+        (((the som-emotional-tendency of ?p) = fear)
+         or
+         ((the som-emotional-tendency of ?p) = calm))))
+      and
+      (?base == (if (has-value (the som-personality-company of ?p))
+                    then (if ((the som-personality-company of ?p) = companion)
+                             then often
+                             else (if ((the som-personality-company of ?p) = civil)
+                                      then (if ((the som-social-proclivity of ?p) = friendly)
+                                               then rarely
+                                               else often)
+                                      else (if ((the som-personality-company of ?p) = solo)
+                                               then (if ((the som-social-proclivity of ?p) = friendly)
+                                                        then never
+                                                        else rarely)
+                                               else nil)))
+                    else (if ((the som-social-proclivity of ?p) = friendly)
+                             then rarely
+                             else often)))
+      and
+      (if ((the som-emotional-tendency of ?p) = joy)
+          then (if (?base = never)
+                   then never
+                   else often)
+          else (if (((the som-emotional-tendency of ?p) = anger)
+                    or
+                    ((the som-emotional-tendency of ?p) = fear))
+                   then (if (?base = often)
+                            then rarely
+                            else never)
+                   else (if ((the som-emotional-tendency of ?p) = calm)
+                            then ?base
+                            else nil))))))
+
+  (som-role-play-rule
+    (((?p == (the som-character-personality of (curr-situation)))
+      and
+      (has-value (the som-emotional-tendency of ?p))
+      and
+      (has-value (the som-social-proclivity of ?p))
+      and
+      (((the som-social-proclivity of ?p) = friendly)
+       or
+       ((the som-social-proclivity of ?p) = using))
+      and
+      (if ((the som-emotional-tendency of ?p) = joy)
+          then (if ((the som-social-proclivity of ?p) = friendly)
+                   then generous
+                   else charming)
+          else (if ((the som-emotional-tendency of ?p) = anger)
+                   then (if ((the som-social-proclivity of ?p) = friendly)
+                            then staunch
+                            else commanding)
+                   else (if ((the som-emotional-tendency of ?p) = fear)
+                            then (if ((the som-social-proclivity of ?p) = friendly)
+                                     then sheltering
+                                     else indirect)
+                            else (if ((the som-emotional-tendency of ?p) = calm)
+                                     then (if ((the som-social-proclivity of ?p) = friendly)
+                                              then even-handed
+                                              else calculated)
+                                     else nil)))))))
+
+  (som-personality-needs-evidence-rule
+    ((if (has-value (the som-character-personality of (curr-situation)))
+         then ((?p == (the som-character-personality of (curr-situation)))
+               and
+               ((if ((not (has-value (the som-social-proclivity of ?p)))
+                     or
+                     (not (((the som-social-proclivity of ?p) = friendly)
+                           or
+                           ((the som-social-proclivity of ?p) = using))))
+                    then (:seq social-proclivity)
+                    else (:seq))
+                append
+                (if ((not (has-value (the som-emotional-tendency of ?p)))
+                     or
+                     (not (((the som-emotional-tendency of ?p) = joy)
+                           or
+                           (((the som-emotional-tendency of ?p) = anger)
+                            or
+                            (((the som-emotional-tendency of ?p) = fear)
+                             or
+                             ((the som-emotional-tendency of ?p) = calm))))))
+                    then (:seq emotional-tendency)
+                    else (:seq))))
+         else (:seq personality)))))

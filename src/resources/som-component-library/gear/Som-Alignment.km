@@ -1,7 +1,7 @@
 ;; Som-Alignment.km
 ;; Skeleton. The side read from score.
 ;; Gear.md stores the word, the integer when the line had one, and the side.
-;; No rule blocks a piece.
+;; No rule blocks a piece. Area and mobile exclusion live on Som-Alignment-View.
 
 (Som-Alignment has
   (superclasses (Thing)))

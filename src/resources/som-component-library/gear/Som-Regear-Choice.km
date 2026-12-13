@@ -1,5 +1,7 @@
 ;; Som-Regear-Choice.km
 ;; Reserve acquisition costs, satisfy gear prerequisites, travel, acquire, equip, then finish the requested loadout.
+;; A mobile source whose holder would move the maintained side is not eligible.
+;; Room, shop, and corpse sources do not read that exclusion.
 
 (Som-Regear-Choice has (superclasses (Thing)))
 
@@ -136,6 +138,12 @@
                                                                             else (:seq))
                                                    where (?member = (the som-holder of (the som-choice-source of Self)))
                                                    ?member)) > 0))
+                       and
+                        (((the som-excluded-mobile of (a Som-Alignment-View)) = (:seq))
+                         or
+                          ((the seq-length of (forall-seq ?banned in (the som-excluded-mobile of (a Som-Alignment-View))
+                                                where (?banned = (the som-holder of (the som-choice-source of Self)))
+                                                ?banned)) = 0))
                        and
                         (if (has-value (the som-gear-source-yields of (the som-choice-source of Self)))
                             then (((the seq-length of (forall-seq ?member in (the som-gear-source-yields of (the som-choice-source of Self))

@@ -1,0 +1,98 @@
+;; Som-Purse.km
+;; A silver total split into gold and silver at 100 silver per gold.
+;; The weight is the carried weight of that normalized split.
+;; Ten silver weigh 1. Five gold weigh 2.
+
+(Som-Purse has (superclasses (Thing)))
+
+(som-purse-value has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("a silver total to normalize")))
+
+(som-purse-gold has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("gold coins in the normalized remainder")))
+(som-purse-gold-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-purse-gold")))
+
+(som-purse-silver has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("silver coins in the normalized remainder")))
+(som-purse-silver-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-purse-silver")))
+
+(som-purse-weight has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("carried weight of the normalized coins")))
+(som-purse-weight-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-purse-weight")))
+
+(every Som-Purse has
+  (som-purse-gold ((the som-purse-gold-rule of Self)))
+  (som-purse-silver ((the som-purse-silver-rule of Self)))
+  (som-purse-weight ((the som-purse-weight-rule of Self)))
+
+  (som-purse-gold-rule
+    (((has-value (the som-purse-value of Self))
+      and
+      (?value == (the som-purse-value of Self))
+      and
+      (?value >= 0)
+      and
+      (the som-floor-quotient of
+        (a Som-Floor with
+          (som-floor-numerator (?value))
+          (som-floor-divisor (100))
+          (som-floor-low (0))
+          (som-floor-bit (1048576)))))))
+
+  (som-purse-silver-rule
+    (((has-value (the som-purse-gold of Self))
+      and
+      (has-value (the som-purse-value of Self))
+      and
+      (?gold == (the som-purse-gold of Self))
+      and
+      (?value == (the som-purse-value of Self))
+      and
+      (?value - (?gold * 100)))))
+
+  (som-purse-weight-rule
+    (((has-value (the som-purse-gold of Self))
+      and
+      (has-value (the som-purse-silver of Self))
+      and
+      (?gold == (the som-purse-gold of Self))
+      and
+      (?silver == (the som-purse-silver of Self))
+      and
+      ((the som-floor-quotient of
+         (a Som-Floor with
+           (som-floor-numerator (?silver))
+           (som-floor-divisor (10))
+           (som-floor-low (0))
+           (som-floor-bit (1048576))))
+       +
+       (the som-floor-quotient of
+         (a Som-Floor with
+           (som-floor-numerator ((?gold * 2)))
+           (som-floor-divisor (5))
+           (som-floor-low (0))
+           (som-floor-bit (1048576)))))))))

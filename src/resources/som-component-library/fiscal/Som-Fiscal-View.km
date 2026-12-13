@@ -1,0 +1,411 @@
+;; Som-Fiscal-View.km
+;; Wealth in silver, the carried weight of that wealth, and the offered
+;; gemstones whose shop price lowers that weight while the fiscal goal holds.
+;; The caller asserts gold, silver, jewelry shops, and gemstones.
+;; One gold is 100 silver. Current coin weight uses the asserted split.
+;; A purchase normalizes the coins that remain, then adds the gemstone.
+;; A price of 0 is a complete offer and is left out of som-light-gem.
+;; (:seq) means the picture is complete and no offer qualifies.
+;; Nil means the coins or a carried gemstone are incomplete.
+;; The sequences name gaps and gemstones. They name no command.
+;; After a coin count, an index, or a gemstone fact changes, ask a new view.
+
+(Som-Fiscal-View has (superclasses (Thing)))
+
+(som-coin-silver has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("gold and silver converted at 100 silver per gold")))
+(som-coin-silver-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-coin-silver")))
+
+(som-coin-weight has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("carried weight of the asserted gold and silver")))
+(som-coin-weight-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-coin-weight")))
+
+(som-held-worth has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("silver value of carried gemstones")))
+(som-held-worth-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-held-worth")))
+
+(som-held-weight has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("carried weight of carried gemstones")))
+(som-held-weight-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-held-weight")))
+
+(som-wealth-silver has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("coin value plus the value of carried gemstones")))
+(som-wealth-silver-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-wealth-silver")))
+
+(som-wealth-weight has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("coin weight plus the weight of carried gemstones")))
+(som-wealth-weight-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-wealth-weight")))
+
+(som-wealth-met has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("t when wealth meets the target, or when no target is set")))
+(som-wealth-met-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-wealth-met")))
+
+(som-weight-met has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("t when wealth weight meets the ceiling, or when no ceiling is set")))
+(som-weight-met-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-weight-met")))
+
+(som-light-gem has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("offered gemstones whose purchase lowers wealth weight and keeps the fiscal goal")))
+(som-light-gem-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-light-gem")))
+
+(som-fiscal-needs-evidence has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("missing coins, incomplete gemstones, and jewelry shops with no room")))
+(som-fiscal-needs-evidence-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-fiscal-needs-evidence")))
+
+(every Som-Fiscal-View has
+  (som-coin-silver ((the som-coin-silver-rule of Self)))
+  (som-coin-weight ((the som-coin-weight-rule of Self)))
+  (som-held-worth ((the som-held-worth-rule of Self)))
+  (som-held-weight ((the som-held-weight-rule of Self)))
+  (som-wealth-silver ((the som-wealth-silver-rule of Self)))
+  (som-wealth-weight ((the som-wealth-weight-rule of Self)))
+  (som-wealth-met ((the som-wealth-met-rule of Self)))
+  (som-weight-met ((the som-weight-met-rule of Self)))
+  (som-light-gem ((the som-light-gem-rule of Self)))
+  (som-fiscal-needs-evidence ((the som-fiscal-needs-evidence-rule of Self)))
+
+  (som-coin-silver-rule
+    (((has-value (the som-gold of (curr-situation)))
+      and
+      (has-value (the som-silver of (curr-situation)))
+      and
+      (?gold == (the som-gold of (curr-situation)))
+      and
+      (?silver == (the som-silver of (curr-situation)))
+      and
+      (?gold >= 0)
+      and
+      (?silver >= 0)
+      and
+      ((?gold * 100) + ?silver))))
+
+  (som-coin-weight-rule
+    (((has-value (the som-gold of (curr-situation)))
+      and
+      (has-value (the som-silver of (curr-situation)))
+      and
+      (?gold == (the som-gold of (curr-situation)))
+      and
+      (?silver == (the som-silver of (curr-situation)))
+      and
+      (?gold >= 0)
+      and
+      (?silver >= 0)
+      and
+      ((the som-floor-quotient of
+         (a Som-Floor with
+           (som-floor-numerator (?silver))
+           (som-floor-divisor (10))
+           (som-floor-low (0))
+           (som-floor-bit (1048576))))
+       +
+       (the som-floor-quotient of
+         (a Som-Floor with
+           (som-floor-numerator ((?gold * 2)))
+           (som-floor-divisor (5))
+           (som-floor-low (0))
+           (som-floor-bit (1048576))))))))
+
+  (som-held-worth-rule
+    ((if ((has-value (the som-known-gem of (curr-situation)))
+          and
+          (not ((the som-known-gem of (curr-situation)) = (:seq))))
+         then (if ((the seq-length of
+                     (forall-seq ?g in (the som-known-gem of (curr-situation))
+                       where (((the som-gem-held of ?g) = t)
+                              and
+                              ((not (has-value (the som-gem-worth of ?g)))
+                               or
+                               ((the som-gem-worth of ?g) < 0)
+                               or
+                               (not (has-value (the som-gem-weight of ?g)))
+                               or
+                               ((the som-gem-weight of ?g) < 0)))
+                       ?g))
+                    > 0)
+                  then nil
+                  else (the sum of
+                         (the seq2bag of
+                           (forall-seq ?g in (the som-known-gem of (curr-situation))
+                             where ((the som-gem-held of ?g) = t)
+                             (the som-gem-worth of ?g)))))
+         else 0)))
+
+  (som-held-weight-rule
+    ((if ((has-value (the som-known-gem of (curr-situation)))
+          and
+          (not ((the som-known-gem of (curr-situation)) = (:seq))))
+         then (if ((the seq-length of
+                     (forall-seq ?g in (the som-known-gem of (curr-situation))
+                       where (((the som-gem-held of ?g) = t)
+                              and
+                              ((not (has-value (the som-gem-worth of ?g)))
+                               or
+                               ((the som-gem-worth of ?g) < 0)
+                               or
+                               (not (has-value (the som-gem-weight of ?g)))
+                               or
+                               ((the som-gem-weight of ?g) < 0)))
+                       ?g))
+                    > 0)
+                  then nil
+                  else (the sum of
+                         (the seq2bag of
+                           (forall-seq ?g in (the som-known-gem of (curr-situation))
+                             where ((the som-gem-held of ?g) = t)
+                             (the som-gem-weight of ?g)))))
+         else 0)))
+
+  (som-wealth-silver-rule
+    (((has-value (the som-coin-silver of Self))
+      and
+      (has-value (the som-held-worth of Self))
+      and
+      ((the som-coin-silver of Self) + (the som-held-worth of Self)))))
+
+  (som-wealth-weight-rule
+    (((has-value (the som-coin-weight of Self))
+      and
+      (has-value (the som-held-weight of Self))
+      and
+      ((the som-coin-weight of Self) + (the som-held-weight of Self)))))
+
+  (som-wealth-met-rule
+    ((if (has-value (the som-wealth-silver of Self))
+         then (if (has-value (the som-fiscal-goal of Self))
+                  then (if (has-value (the som-wealth-target of (the som-fiscal-goal of Self)))
+                           then (if ((the som-wealth-silver of Self)
+                                     >=
+                                     (the som-wealth-target of (the som-fiscal-goal of Self)))
+                                    then t
+                                    else nil)
+                           else t)
+                  else t)
+         else nil)))
+
+  (som-weight-met-rule
+    ((if (has-value (the som-wealth-weight of Self))
+         then (if (has-value (the som-fiscal-goal of Self))
+                  then (if (has-value (the som-weight-ceiling of (the som-fiscal-goal of Self)))
+                           then (if ((the som-wealth-weight of Self)
+                                     <=
+                                     (the som-weight-ceiling of (the som-fiscal-goal of Self)))
+                                    then t
+                                    else nil)
+                           else t)
+                  else t)
+         else nil)))
+
+  (som-light-gem-rule
+    ((if ((has-value (the som-wealth-silver of Self))
+          and
+          (has-value (the som-wealth-weight of Self)))
+         then (if ((has-value (the som-known-gem of (curr-situation)))
+                   and
+                   (not ((the som-known-gem of (curr-situation)) = (:seq))))
+                  then (forall-seq ?g in (the som-known-gem of (curr-situation))
+                         where ((not ((the som-gem-held of ?g) = t))
+                                and
+                                (has-value (the som-gem-shop of ?g))
+                                and
+                                (has-value (the som-known-jeweler of (curr-situation)))
+                                and
+                                (not ((the som-known-jeweler of (curr-situation)) = (:seq)))
+                                and
+                                ((the seq-length of
+                                   (forall-seq ?s in (the som-known-jeweler of (curr-situation))
+                                     where (?s = (the som-gem-shop of ?g))
+                                     ?s))
+                                 > 0)
+                                and
+                                (has-value (the som-shop-room of (the som-gem-shop of ?g)))
+                                and
+                                (has-value (the som-gem-price of ?g))
+                                and
+                                ((the som-gem-price of ?g) > 0)
+                                and
+                                (has-value (the som-gem-weight of ?g))
+                                and
+                                ((the som-gem-weight of ?g) >= 0)
+                                and
+                                (has-value (the som-gem-worth of ?g))
+                                and
+                                ((the som-gem-worth of ?g) >= 0)
+                                and
+                                ((the som-gem-price of ?g) <= (the som-coin-silver of Self))
+                                and
+                                (?paid == ((the som-coin-silver of Self) - (the som-gem-price of ?g)))
+                                and
+                                (?coins == (the som-purse-weight of
+                                             (a Som-Purse with
+                                               (som-purse-value (?paid)))))
+                                and
+                                (?after == (?coins
+                                            +
+                                            (the som-held-weight of Self)
+                                            +
+                                            (the som-gem-weight of ?g)))
+                                and
+                                (?after < (the som-wealth-weight of Self))
+                                and
+                                (if (has-value (the som-fiscal-goal of Self))
+                                    then (if (has-value (the som-wealth-target of (the som-fiscal-goal of Self)))
+                                             then ((?wealth == (?paid
+                                                                +
+                                                                (the som-held-worth of Self)
+                                                                +
+                                                                (the som-gem-worth of ?g)))
+                                                   and
+                                                   (?wealth >= (the som-wealth-target of (the som-fiscal-goal of Self))))
+                                             else t)
+                                    else t)
+                                and
+                                (if (has-value (the som-fiscal-goal of Self))
+                                    then (if (has-value (the som-weight-ceiling of (the som-fiscal-goal of Self)))
+                                             then (?after <= (the som-weight-ceiling of (the som-fiscal-goal of Self)))
+                                             else t)
+                                    else t))
+                         ?g)
+                  else (:seq))
+         else nil)))
+
+  (som-fiscal-needs-evidence-rule
+    ((((((if (has-value (the som-gold of (curr-situation)))
+            then (if ((the som-gold of (curr-situation)) < 0)
+                     then (:seq gold)
+                     else (:seq))
+            else (:seq gold))
+       append
+       (if (has-value (the som-silver of (curr-situation)))
+           then (if ((the som-silver of (curr-situation)) < 0)
+                    then (:seq silver)
+                    else (:seq))
+           else (:seq silver)))
+      append
+      (if ((has-value (the som-known-gem of (curr-situation)))
+           and
+           (not ((the som-known-gem of (curr-situation)) = (:seq))))
+          then (forall-seq ?g in (the som-known-gem of (curr-situation))
+                 where (((the som-gem-held of ?g) = t)
+                        and
+                        ((not (has-value (the som-gem-worth of ?g)))
+                         or
+                         ((the som-gem-worth of ?g) < 0)
+                         or
+                         (not (has-value (the som-gem-weight of ?g)))
+                         or
+                         ((the som-gem-weight of ?g) < 0)))
+                 ?g)
+          else (:seq)))
+     append
+     (if ((has-value (the som-known-gem of (curr-situation)))
+          and
+          (not ((the som-known-gem of (curr-situation)) = (:seq))))
+         then (forall-seq ?g in (the som-known-gem of (curr-situation))
+                where ((not ((the som-gem-held of ?g) = t))
+                       and
+                       (not ((has-value (the som-gem-shop of ?g))
+                             and
+                             (has-value (the som-known-jeweler of (curr-situation)))
+                             and
+                             (not ((the som-known-jeweler of (curr-situation)) = (:seq)))
+                             and
+                             ((the seq-length of
+                                (forall-seq ?s in (the som-known-jeweler of (curr-situation))
+                                  where (?s = (the som-gem-shop of ?g))
+                                  ?s))
+                              > 0)
+                             and
+                             (has-value (the som-shop-room of (the som-gem-shop of ?g)))
+                             and
+                             (has-value (the som-gem-price of ?g))
+                             and
+                             ((the som-gem-price of ?g) >= 0)
+                             and
+                             (has-value (the som-gem-weight of ?g))
+                             and
+                             ((the som-gem-weight of ?g) >= 0)
+                             and
+                             (has-value (the som-gem-worth of ?g))
+                             and
+                             ((the som-gem-worth of ?g) >= 0))))
+                ?g)
+         else (:seq)))
+    append
+    (if ((has-value (the som-known-jeweler of (curr-situation)))
+         and
+         (not ((the som-known-jeweler of (curr-situation)) = (:seq))))
+        then (forall-seq ?s in (the som-known-jeweler of (curr-situation))
+               where (not (has-value (the som-shop-room of ?s)))
+               ?s)
+        else (:seq))))))

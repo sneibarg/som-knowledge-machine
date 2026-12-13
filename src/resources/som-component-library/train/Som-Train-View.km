@@ -1,0 +1,304 @@
+;; Som-Train-View.km
+;; The order in which stats and skills are raised.
+;; Wisdom is the first stat whenever it is still short of its maximum.
+;; A higher wisdom grants more practices at the next level. That is why it
+;; is first. The practice-per-wisdom table is not encoded.
+;; After wisdom, the class primary asserted on the race, then the race
+;; primaries in the order the caller asserted them, then any other short
+;; stat in the attribute order strength, intelligence, dexterity,
+;; constitution. A stat already placed is not repeated.
+;; A stat at its maximum is left out. Skills follow the stats that are
+;; still short. A skill stays in the caller's ability order when its done
+;; mark is f and its group-only mark is f.
+;; The caller asserts each maximum. Hit points, mana, and buying a skill
+;; with trains were examined and left out.
+;; After a stat, a primary, or an ability changes, ask a new view.
+
+(Som-Train-View has (superclasses (Thing)))
+
+(som-stat-gap has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("incomplete stats, then a missing wisdom frame, class primary, or race primary")))
+(som-stat-gap-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-stat-gap")))
+
+(som-skill-gap has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("learned abilities still missing a name, a done mark, or a group-only mark")))
+(som-skill-gap-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-skill-gap")))
+
+(som-stat-order has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("stats still short of their maximum, wisdom first")))
+(som-stat-order-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-stat-order")))
+
+(som-skill-order has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("skills still to practice, in the caller's order")))
+(som-skill-order-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-skill-order")))
+
+(som-train-order has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the stat order followed by the skill order")))
+(som-train-order-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-train-order")))
+
+(som-train-needs-evidence has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the stat gap followed by the skill gap")))
+(som-train-needs-evidence-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-train-needs-evidence")))
+
+(every Som-Train-View has
+  (som-stat-gap ((the som-stat-gap-rule of Self)))
+  (som-skill-gap ((the som-skill-gap-rule of Self)))
+  (som-stat-order ((the som-stat-order-rule of Self)))
+  (som-skill-order ((the som-skill-order-rule of Self)))
+  (som-train-order ((the som-train-order-rule of Self)))
+  (som-train-needs-evidence ((the som-train-needs-evidence-rule of Self)))
+
+  (som-stat-gap-rule
+    ((if (has-value (the som-character-race of (curr-situation)))
+         then ((?race == (the som-character-race of (curr-situation)))
+               and
+               (((if (has-value (the som-known-stat of (curr-situation)))
+                     then (forall-seq ?s in (the som-known-stat of (curr-situation))
+                                      where ((not (((the som-stat-name of ?s) = strength)
+                                                   or
+                                                   (((the som-stat-name of ?s) = intelligence)
+                                                    or
+                                                    (((the som-stat-name of ?s) = wisdom)
+                                                     or
+                                                     (((the som-stat-name of ?s) = dexterity)
+                                                      or
+                                                      ((the som-stat-name of ?s) = constitution))))))
+                                             or
+                                             (((not (has-value (the som-stat-current of ?s)))
+                                               or
+                                               ((has-value (the som-stat-current of ?s))
+                                                and
+                                                (not ((the som-stat-current of ?s) isa Number))))
+                                              or
+                                              ((not (has-value (the som-stat-maximum of ?s)))
+                                               or
+                                               ((has-value (the som-stat-maximum of ?s))
+                                                and
+                                                (not ((the som-stat-maximum of ?s) isa Number))))))
+                                      (if (has-value (the som-stat-name of ?s))
+                                          then (the som-stat-name of ?s)
+                                          else stat))
+                     else (:seq stat))
+                 append
+                 ((if (not (has-value (the som-known-stat of (curr-situation))))
+                      then (:seq)
+                      else (if ((the seq-length of
+                                 (forall-seq ?s in (the som-known-stat of (curr-situation))
+                                             where ((the som-stat-name of ?s) = wisdom)
+                                             ?s))
+                                = 1)
+                               then (:seq)
+                               else (:seq wisdom)))
+                  append
+                  ((if (not (has-value (the som-class-primary of ?race)))
+                       then (:seq class-primary)
+                       else (if (not (((the som-class-primary of ?race) = strength)
+                                      or
+                                      (((the som-class-primary of ?race) = intelligence)
+                                       or
+                                       (((the som-class-primary of ?race) = wisdom)
+                                        or
+                                        (((the som-class-primary of ?race) = dexterity)
+                                         or
+                                         ((the som-class-primary of ?race) = constitution))))))
+                                then (:seq class-primary)
+                                else (if (not (has-value (the som-known-stat of (curr-situation))))
+                                         then (:seq)
+                                         else (if ((the seq-length of
+                                                    (forall-seq ?s in (the som-known-stat of (curr-situation))
+                                                                where ((the som-stat-name of ?s)
+                                                                       = (the som-class-primary of ?race))
+                                                                ?s))
+                                                   = 1)
+                                                  then (:seq)
+                                                  else (:seq class-primary)))))
+                   append
+                   (if (not (has-value (the som-race-primary of ?race)))
+                       then (:seq race-primary)
+                       else (if (not (has-value (the som-known-stat of (curr-situation))))
+                                then (:seq)
+                                else (if ((the seq-length of
+                                           (forall-seq ?n in (the som-race-primary of ?race)
+                                                       where ((not ((?n = strength)
+                                                                     or
+                                                                     ((?n = intelligence)
+                                                                      or
+                                                                      ((?n = wisdom)
+                                                                       or
+                                                                       ((?n = dexterity)
+                                                                        or
+                                                                        (?n = constitution))))))
+                                                              or
+                                                              (not ((the seq-length of
+                                                                     (forall-seq ?s in (the som-known-stat of (curr-situation))
+                                                                                 where ((the som-stat-name of ?s) = ?n)
+                                                                                 ?s))
+                                                                    = 1)))
+                                                       ?n))
+                                          = 0)
+                                         then (:seq)
+                                         else (:seq race-primary)))))))))
+         else (:seq race))))
+
+  (som-skill-gap-rule
+    ((if (has-value (the som-known-ability of (curr-situation)))
+         then (forall-seq ?a in (the som-known-ability of (curr-situation))
+                          where ((not (has-value (the som-ability-name of ?a)))
+                                 or
+                                 ((not (((the som-ability-done of ?a) = t)
+                                        or
+                                        ((the som-ability-done of ?a) = f)))
+                                  or
+                                  (not (((the som-group-only of ?a) = t)
+                                        or
+                                        ((the som-group-only of ?a) = f)))))
+                          (if (has-value (the som-ability-name of ?a))
+                              then (the som-ability-name of ?a)
+                              else ability))
+         else (:seq ability))))
+
+  (som-stat-order-rule
+    ((if ((the som-stat-gap of Self) = (:seq))
+         then ((?race == (the som-character-race of (curr-situation)))
+               and
+               ((?stats == (the som-known-stat of (curr-situation)))
+                and
+                ((?prime == (the som-class-primary of ?race))
+                 and
+                 ((?wis == (the1 of
+                            (forall-seq ?s in ?stats
+                                        where ((the som-stat-name of ?s) = wisdom)
+                                        ?s)))
+                  and
+                  (((if ((the som-stat-current of ?wis) < (the som-stat-maximum of ?wis))
+                        then (:seq ?wis)
+                        else (:seq))
+                    append
+                    (if (?prime = wisdom)
+                        then (:seq)
+                        else ((?frame == (the1 of
+                                         (forall-seq ?s in ?stats
+                                                     where ((the som-stat-name of ?s) = ?prime)
+                                                     ?s)))
+                              and
+                              (if ((the som-stat-current of ?frame) < (the som-stat-maximum of ?frame))
+                                  then (:seq ?frame)
+                                  else (:seq)))))
+                   append
+                   ((forall-seq ?n in (the som-race-primary of ?race)
+                                where ((not (?n = wisdom))
+                                       and
+                                       ((not (?n = ?prime))
+                                        and
+                                        ((the som-stat-current of
+                                          (the1 of
+                                           (forall-seq ?s in ?stats
+                                                       where ((the som-stat-name of ?s) = ?n)
+                                                       ?s)))
+                                         <
+                                         (the som-stat-maximum of
+                                          (the1 of
+                                           (forall-seq ?s in ?stats
+                                                       where ((the som-stat-name of ?s) = ?n)
+                                                       ?s))))))
+                                (the1 of
+                                 (forall-seq ?s in ?stats
+                                             where ((the som-stat-name of ?s) = ?n)
+                                             ?s)))
+                    append
+                    (forall-seq ?n in (:seq strength intelligence dexterity constitution)
+                                where ((not (?n = ?prime))
+                                       and
+                                       (((the seq-length of
+                                          (forall-seq ?p in (the som-race-primary of ?race)
+                                                      where (?p = ?n)
+                                                      ?p))
+                                         = 0)
+                                        and
+                                        (((the seq-length of
+                                           (forall-seq ?s in ?stats
+                                                       where ((the som-stat-name of ?s) = ?n)
+                                                       ?s))
+                                          = 1)
+                                         and
+                                         ((the som-stat-current of
+                                           (the1 of
+                                            (forall-seq ?s in ?stats
+                                                        where ((the som-stat-name of ?s) = ?n)
+                                                        ?s)))
+                                          <
+                                          (the som-stat-maximum of
+                                           (the1 of
+                                            (forall-seq ?s in ?stats
+                                                        where ((the som-stat-name of ?s) = ?n)
+                                                        ?s)))))))
+                                (the1 of
+                                 (forall-seq ?s in ?stats
+                                             where ((the som-stat-name of ?s) = ?n)
+                                             ?s)))))))))
+         else nil)))
+
+  (som-skill-order-rule
+    ((if ((the som-skill-gap of Self) = (:seq))
+         then (forall-seq ?a in (the som-known-ability of (curr-situation))
+                          where (((the som-ability-done of ?a) = f)
+                                 and
+                                 ((the som-group-only of ?a) = f))
+                          ?a)
+         else nil)))
+
+  (som-train-order-rule
+    ((if ((has-value (the som-stat-order of Self))
+          and
+          (has-value (the som-skill-order of Self)))
+         then ((the som-stat-order of Self) append (the som-skill-order of Self))
+         else nil)))
+
+  (som-train-needs-evidence-rule
+    ((if ((has-value (the som-stat-gap of Self))
+          and
+          (has-value (the som-skill-gap of Self)))
+         then ((the som-stat-gap of Self) append (the som-skill-gap of Self))
+         else nil))))

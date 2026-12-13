@@ -1,0 +1,42 @@
+;; Som-Drink-Source.km
+;; One drink the caller knows how to obtain.
+;; som-drink-means is buy when a shop sells the drink.
+;; som-drink-means is fill when a container is filled from a fountain.
+;; Any other value, including an empty slot, is incomplete.
+;; The fountain room and the container name are used when the means is fill.
+
+(Som-Drink-Source has (superclasses (Thing)))
+
+(som-drink-name has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the name of this drink")))
+
+(som-drink-means has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("buy when a shop sells this drink, fill when a container is filled from a fountain")))
+
+(som-drink-vessel has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the container filled from a fountain for this drink")))
+
+(som-fountain-room has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Explored-Room))
+  (inverse (som-fountain-room-of))
+  (original-slot (t))
+  (text-gloss ("the explored room whose fountain fills a container")))
+
+(som-fountain-room-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("is the fountain room of")))

@@ -1,0 +1,185 @@
+;; Som-Floor.km
+;; Nonnegative integer quotient of numerator and divisor.
+;; The bit starts at 1048576. The largest quotient is 2097151.
+;; Callers use the divisors 10, 5, and 100.
+;; The twenty-one steps from 1048576 are written in one frame.
+;; A recursive frame for that start bit crosses the goal-stack ceiling
+;; once a purse is built inside another rule.
+;; A smaller bit still takes one step and recurses.
+;; The bit stops at 1, so the next bit stays an integer.
+;; A quotient above 2097151 saturates. That bound is not tested.
+
+(Som-Floor has (superclasses (Thing)))
+
+(som-floor-numerator has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the nonnegative integer to divide")))
+
+(som-floor-divisor has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the positive divisor")))
+
+(som-floor-low has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the quotient accumulated so far")))
+
+(som-floor-bit has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the power of two still to try")))
+
+(som-floor-quotient has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the nonnegative integer quotient")))
+(som-floor-quotient-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-floor-quotient")))
+
+(every Som-Floor has
+  (som-floor-quotient ((the som-floor-quotient-rule of Self)))
+
+  (som-floor-quotient-rule
+    (((has-value (the som-floor-numerator of Self))
+      and
+      (has-value (the som-floor-divisor of Self))
+      and
+      (has-value (the som-floor-low of Self))
+      and
+      (has-value (the som-floor-bit of Self))
+      and
+      (?num == (the som-floor-numerator of Self))
+      and
+      (?div == (the som-floor-divisor of Self))
+      and
+      (?low == (the som-floor-low of Self))
+      and
+      (?bit == (the som-floor-bit of Self))
+      and
+      (?num >= 0)
+      and
+      (?div > 0)
+      and
+      (?low >= 0)
+      and
+      (?bit >= 1)
+      and
+      (if (?bit = 1048576)
+          then ((?d20 == (if (((?low + 1048576) * ?div) <= ?num) then 1048576 else 0))
+                and
+                (?v20 == (?low + ?d20))
+                and
+                (?d19 == (if (((?v20 + 524288) * ?div) <= ?num) then 524288 else 0))
+                and
+                (?v19 == (?v20 + ?d19))
+                and
+                (?d18 == (if (((?v19 + 262144) * ?div) <= ?num) then 262144 else 0))
+                and
+                (?v18 == (?v19 + ?d18))
+                and
+                (?d17 == (if (((?v18 + 131072) * ?div) <= ?num) then 131072 else 0))
+                and
+                (?v17 == (?v18 + ?d17))
+                and
+                (?d16 == (if (((?v17 + 65536) * ?div) <= ?num) then 65536 else 0))
+                and
+                (?v16 == (?v17 + ?d16))
+                and
+                (?d15 == (if (((?v16 + 32768) * ?div) <= ?num) then 32768 else 0))
+                and
+                (?v15 == (?v16 + ?d15))
+                and
+                (?d14 == (if (((?v15 + 16384) * ?div) <= ?num) then 16384 else 0))
+                and
+                (?v14 == (?v15 + ?d14))
+                and
+                (?d13 == (if (((?v14 + 8192) * ?div) <= ?num) then 8192 else 0))
+                and
+                (?v13 == (?v14 + ?d13))
+                and
+                (?d12 == (if (((?v13 + 4096) * ?div) <= ?num) then 4096 else 0))
+                and
+                (?v12 == (?v13 + ?d12))
+                and
+                (?d11 == (if (((?v12 + 2048) * ?div) <= ?num) then 2048 else 0))
+                and
+                (?v11 == (?v12 + ?d11))
+                and
+                (?d10 == (if (((?v11 + 1024) * ?div) <= ?num) then 1024 else 0))
+                and
+                (?v10 == (?v11 + ?d10))
+                and
+                (?d9 == (if (((?v10 + 512) * ?div) <= ?num) then 512 else 0))
+                and
+                (?v9 == (?v10 + ?d9))
+                and
+                (?d8 == (if (((?v9 + 256) * ?div) <= ?num) then 256 else 0))
+                and
+                (?v8 == (?v9 + ?d8))
+                and
+                (?d7 == (if (((?v8 + 128) * ?div) <= ?num) then 128 else 0))
+                and
+                (?v7 == (?v8 + ?d7))
+                and
+                (?d6 == (if (((?v7 + 64) * ?div) <= ?num) then 64 else 0))
+                and
+                (?v6 == (?v7 + ?d6))
+                and
+                (?d5 == (if (((?v6 + 32) * ?div) <= ?num) then 32 else 0))
+                and
+                (?v5 == (?v6 + ?d5))
+                and
+                (?d4 == (if (((?v5 + 16) * ?div) <= ?num) then 16 else 0))
+                and
+                (?v4 == (?v5 + ?d4))
+                and
+                (?d3 == (if (((?v4 + 8) * ?div) <= ?num) then 8 else 0))
+                and
+                (?v3 == (?v4 + ?d3))
+                and
+                (?d2 == (if (((?v3 + 4) * ?div) <= ?num) then 4 else 0))
+                and
+                (?v2 == (?v3 + ?d2))
+                and
+                (?d1 == (if (((?v2 + 2) * ?div) <= ?num) then 2 else 0))
+                and
+                (?v1 == (?v2 + ?d1))
+                and
+                (?d0 == (if (((?v1 + 1) * ?div) <= ?num) then 1 else 0))
+                and
+                (?v0 == (?v1 + ?d0))
+                and
+                ?v0)
+          else (if (?bit = 1)
+                   then (if (((?low + 1) * ?div) <= ?num)
+                            then (?low + 1)
+                            else ?low)
+                   else (if (((?low + ?bit) * ?div) <= ?num)
+                            then ((?next == (?low + ?bit))
+                                  and
+                                  (?half == (?bit / 2))
+                                  and
+                                  (the som-floor-quotient of
+                                    (a Som-Floor with
+                                      (som-floor-numerator (?num))
+                                      (som-floor-divisor (?div))
+                                      (som-floor-low (?next))
+                                      (som-floor-bit (?half)))))
+                            else ((?half == (?bit / 2))
+                                  and
+                                  (the som-floor-quotient of
+                                    (a Som-Floor with
+                                      (som-floor-numerator (?num))
+                                      (som-floor-divisor (?div))
+                                      (som-floor-low (?low))
+                                      (som-floor-bit (?half))))))))))))

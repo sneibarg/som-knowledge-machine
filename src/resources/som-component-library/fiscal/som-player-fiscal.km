@@ -1,0 +1,20 @@
+;; som-player-fiscal.km
+;; The fiscal goal a view is judged against.
+;; This filename avoids colliding with Som-Fiscal-Goal.km on Windows.
+;; The view holds the link.
+
+(som-fiscal-goal has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Fiscal-Goal))
+  (inverse (som-fiscal-goal-of))
+  (original-slot (t))
+  (text-gloss ("is judged against this fiscal goal")))
+
+(som-fiscal-goal-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("is the fiscal goal of")))

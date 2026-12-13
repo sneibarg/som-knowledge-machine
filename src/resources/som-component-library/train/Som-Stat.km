@@ -1,0 +1,11 @@
+;; Som-Stat.km
+;; One attribute the caller has read.
+;; The current value and the maximum are the caller's numbers.
+;; No rule computes the racial maximum or the class-primary bonus.
+
+(Som-Stat has
+  (superclasses (Thing)))
+
+(som-stat-name has (instance-of (Slot)) (cardinality (N-to-1)) (fluent-status (*Fluent)) (text-gloss ("strength, intelligence, wisdom, dexterity, or constitution")))
+(som-stat-current has (instance-of (Slot)) (cardinality (N-to-1)) (fluent-status (*Fluent)) (text-gloss ("the permanent value the caller read")))
+(som-stat-maximum has (instance-of (Slot)) (cardinality (N-to-1)) (fluent-status (*Fluent)) (text-gloss ("the maximum the caller asserts for this stat")))

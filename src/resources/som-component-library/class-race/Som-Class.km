@@ -1,0 +1,8 @@
+;; Som-Class.km
+;; One class the caller has stored for this character.
+;; som-class-name is already declared on Som-Practice-State.
+;; The primary stat of the class is asserted on the race.
+;; No rule on this class copies that stat.
+
+(Som-Class has
+  (superclasses (Thing)))

@@ -1,0 +1,20 @@
+;; som-player-jeweler.km
+;; One sequence of known jewelry shops on the player situation, in caller order.
+;; This filename avoids colliding with Som-Jewel-Shop.km on Windows.
+;; The sequence is separate from som-known-shop.
+
+(som-known-jeweler has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Jewel-Shop))
+  (inverse (som-known-jeweler-of))
+  (original-slot (t))
+  (text-gloss ("includes the jewelry shop known to this player")))
+
+(som-known-jeweler-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("is a jewelry shop known to")))

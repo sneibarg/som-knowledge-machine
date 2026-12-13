@@ -1,0 +1,24 @@
+;; som-mobile-align.km
+;; Alignment evidence for one remembered mobile.
+;; som-mobile-side is good, neutral, or evil.
+;; som-mobile-alignment is the integer when the caller knows it.
+;; som-no-align is t when a defeat does not change alignment.
+;; Empty is not that exemption.
+
+(som-mobile-side has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("good, neutral, or evil, when the integer is unknown")))
+
+(som-mobile-alignment has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the alignment integer of this mobile")))
+
+(som-no-align has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("t when a defeat of this mobile does not change alignment")))

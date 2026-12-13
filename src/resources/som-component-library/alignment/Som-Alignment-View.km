@@ -1,0 +1,200 @@
+;; Som-Alignment-View.km
+;; Which remembered mobiles would move the character off the side being kept,
+;; and which projected areas contain only those mobiles.
+;; The caller asserts som-alignment-choice at bootstrap and may later link
+;; som-score-alignment from score. This view does not parse a score line.
+;; When both integers are known, the direction is the server's alignment change.
+;; A good character is moved unless the victim is more than 500 below.
+;; An evil character is moved unless the victim is more than 500 above.
+;; A neutral character is moved only away from 0. At 0, only a gap past 500 moves them.
+;; A difference of exactly 500 stays on the costly side of that test.
+;; When an integer is missing, good stays away from good, evil stays away from evil,
+;; and neutral stays away from good and from evil.
+;; A mobile with neither integer nor side is excluded until the caller asserts one.
+;; som-no-align t is never an exclusion. A known player is never an exclusion.
+;; Wear restrictions stay on the gear package. These rules do not block a piece.
+;; The sequences name mobiles and areas. They do not name a command.
+;; After the choice, the score, or a mobile's alignment changes, ask a new view.
+
+(Som-Alignment-View has (superclasses (Thing)))
+
+(som-maintained-side has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the side this character keeps: the creation choice, or else the score side")))
+(som-maintained-side-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-maintained-side")))
+
+(som-excluded-mobile has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("remembered mobiles whose defeat would move the maintained side")))
+(som-excluded-mobile-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-excluded-mobile")))
+
+(som-alignment-needs-evidence has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("excluded mobiles that have neither an integer nor a side")))
+(som-alignment-needs-evidence-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-alignment-needs-evidence")))
+
+(som-excluded-area has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("projected areas whose placed nonplayers would all move the maintained side")))
+(som-excluded-area-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-excluded-area")))
+
+(som-aligned-area has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("fitting areas that are not excluded for the maintained side")))
+(som-aligned-area-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-aligned-area")))
+
+(every Som-Alignment-View has
+  (som-maintained-side ((the som-maintained-side-rule of Self)))
+  (som-excluded-mobile ((the som-excluded-mobile-rule of Self)))
+  (som-alignment-needs-evidence ((the som-alignment-needs-evidence-rule of Self)))
+
+  (som-maintained-side-rule
+    ((if (has-value (the som-alignment-choice of (curr-situation)))
+         then (the som-alignment-choice of (curr-situation))
+         else (if ((has-value (the som-score-alignment of (curr-situation)))
+                   and
+                    (has-value (the som-alignment-side of (the som-score-alignment of (curr-situation)))))
+                  then (the som-alignment-side of (the som-score-alignment of (curr-situation)))
+                  else nil))))
+
+  (som-excluded-mobile-rule
+    ((if ((has-value (the som-maintained-side of Self))
+          and
+           (has-value (the som-known-mobile of (curr-situation)))
+          and
+           (not ((the som-known-mobile of (curr-situation)) = (:seq))))
+         then (forall-seq ?m in (the som-known-mobile of (curr-situation))
+                where ((not ((the som-player of ?m) = t))
+                       and
+                        (not ((the som-no-align of ?m) = t))
+                       and
+                        (if ((has-value (the som-mobile-alignment of ?m))
+                             and
+                              (has-value (the som-score-alignment of (curr-situation)))
+                             and
+                              (has-value (the som-alignment-integer of (the som-score-alignment of (curr-situation)))))
+                            then (if ((the som-maintained-side of Self) = good)
+                                     then (((the som-mobile-alignment of ?m) - (the som-alignment-integer of (the som-score-alignment of (curr-situation)))) >= -500)
+                                     else (if ((the som-maintained-side of Self) = evil)
+                                              then (((the som-mobile-alignment of ?m) - (the som-alignment-integer of (the som-score-alignment of (curr-situation)))) <= 500)
+                                              else (if ((the som-alignment-integer of (the som-score-alignment of (curr-situation))) > 0)
+                                                       then (((the som-mobile-alignment of ?m) - (the som-alignment-integer of (the som-score-alignment of (curr-situation)))) < -500)
+                                                       else (if ((the som-alignment-integer of (the som-score-alignment of (curr-situation))) < 0)
+                                                                then (((the som-mobile-alignment of ?m) - (the som-alignment-integer of (the som-score-alignment of (curr-situation)))) > 500)
+                                                                else ((((the som-mobile-alignment of ?m) - (the som-alignment-integer of (the som-score-alignment of (curr-situation)))) > 500)
+                                                                      or
+                                                                       (((the som-mobile-alignment of ?m) - (the som-alignment-integer of (the som-score-alignment of (curr-situation)))) < -500))))))
+                            else (if (has-value (the som-mobile-side of ?m))
+                                     then (if ((the som-maintained-side of Self) = neutral)
+                                              then (((the som-mobile-side of ?m) = good)
+                                                    or
+                                                     ((the som-mobile-side of ?m) = evil))
+                                              else ((the som-mobile-side of ?m) = (the som-maintained-side of Self)))
+                                     else t)))
+                ?m)
+         else (:seq))))
+
+  (som-alignment-needs-evidence-rule
+    ((if ((has-value (the som-excluded-mobile of Self))
+          and
+           (not ((the som-excluded-mobile of Self) = (:seq))))
+         then (forall-seq ?m in (the som-excluded-mobile of Self)
+                where ((not (has-value (the som-mobile-alignment of ?m)))
+                       and
+                        (not (has-value (the som-mobile-side of ?m))))
+                ?m)
+         else (:seq)))))
+
+(every Som-Goal-View has
+  (som-excluded-area ((the som-excluded-area-rule of Self)))
+  (som-aligned-area ((the som-aligned-area-rule of Self)))
+
+  (som-excluded-area-rule
+    ((if ((has-value (the som-maintained-side of (a Som-Alignment-View)))
+          and
+           (has-value (the som-area of (the som-progress of Self)))
+          and
+           (not ((the som-area of (the som-progress of Self)) = (:seq)))
+          and
+           (has-value (the som-known-mobile of (curr-situation)))
+          and
+           (not ((the som-known-mobile of (curr-situation)) = (:seq))))
+         then (forall-seq ?a in (the som-area of (the som-progress of Self))
+                where (((the seq-length of
+                         (forall-seq ?placed in (the som-known-mobile of (curr-situation))
+                           where ((not ((the som-player of ?placed) = t))
+                                  and
+                                   (has-value (the som-mobile-last-room of ?placed))
+                                  and
+                                   (has-value (the som-room-in-area of (the som-mobile-last-room of ?placed)))
+                                  and
+                                   ((the som-room-in-area of (the som-mobile-last-room of ?placed)) = ?a))
+                           ?placed)) > 0)
+                       and
+                        ((the seq-length of
+                          (forall-seq ?safe in (the som-known-mobile of (curr-situation))
+                            where ((not ((the som-player of ?safe) = t))
+                                   and
+                                    (has-value (the som-mobile-last-room of ?safe))
+                                   and
+                                    (has-value (the som-room-in-area of (the som-mobile-last-room of ?safe)))
+                                   and
+                                    ((the som-room-in-area of (the som-mobile-last-room of ?safe)) = ?a)
+                                   and
+                                    (((the som-excluded-mobile of (a Som-Alignment-View)) = (:seq))
+                                     or
+                                      ((the seq-length of
+                                        (forall-seq ?banned in (the som-excluded-mobile of (a Som-Alignment-View))
+                                          where (?banned = ?safe)
+                                          ?banned)) = 0)))
+                            ?safe)) = 0))
+                ?a)
+         else (:seq))))
+
+  (som-aligned-area-rule
+    ((if ((has-value (the som-fitting-area of Self))
+          and
+           (not ((the som-fitting-area of Self) = (:seq))))
+         then (if ((has-value (the som-excluded-area of Self))
+                   and
+                    (not ((the som-excluded-area of Self) = (:seq))))
+                  then (forall-seq ?a in (the som-fitting-area of Self)
+                         where (((the som-excluded-area of Self) = (:seq))
+                                or
+                                 ((the seq-length of
+                                   (forall-seq ?b in (the som-excluded-area of Self)
+                                     where (?b = ?a)
+                                     ?b)) = 0))
+                         ?a)
+                  else (the som-fitting-area of Self))
+         else (the som-fitting-area of Self)))))

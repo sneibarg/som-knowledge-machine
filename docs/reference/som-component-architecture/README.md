@@ -4,7 +4,7 @@ These notes describe the components in `src/resources/som-component-library`. Ho
 
 - [Vocabulary](vocabulary.md) lists the classes, the relations, and the slots the caller asserts.
 - [Objects](objects.md) names every class, relation, inverse, conclusion, helper, and `*-rule` slot.
-- [Reasoning](reasoning.md) lists pace, the notch, the hunt rules that license a directive, the explored-area choice, the commands that serve a goal, and the exits to a destination.
+- [Reasoning](reasoning.md) lists pace, the notch, the hunt rules that license a directive, the explored-area choice, the commands that serve a goal, the exits to a destination, the known food and drink sources, the mobiles and areas excluded to keep an alignment, the personality answers for connection, joining, and role play, the gemstones that lighten carried wealth, the order in which stats and skills are raised, and which considered beings cannot be attacked.
 
 The caller owns the clock. Each query is one score, one death, or one view. The returned knowledge base holds that answer. The next event asserts a fresh projection with the notch, cooldown, and counters the caller stored.
 
@@ -19,14 +19,20 @@ Conclusion driven development builds an inference chain that automation can foll
 | Folder | What the chain decides | Components |
 | --- | --- | --- |
 | `situation` | The partition for one player. `som-bootstrap` is asserted here when bootstrap has completed. | `Som-Agentic-Player.km` |
-| `level` | Pace, the notch, and the directive for one score, death, or view. | `Som-Level-Goal.km`, `som-goal.km`, `Som-Progress-Projection.km`, `som-progress.km`, `Som-Mobile-Reading.km`, `som-reading.km`, `Som-Goal-View.km`, `Som-Level-Directive.km`, `som-licensed-directive.km` |
-| `area` | The explored area whose range contains the character's level. | `Som-Area.km`, `som-known-area.km`, `Som-Area-Choice.km` |
-| `command` | The known commands that serve a goal, and the exploration attempts hunt rules 10 and 12 send. | `Som-Known-Command.km`, `som-player-command.km`, `Som-Command-Choice.km` |
+| `level` | Pace, the notch, and the directive for one score, death, or view. | `Som-Level-Goal.km`, `som-goal.km`, `Som-Progress-Projection.km`, `som-progress.km`, `Som-Mobile-Reading.km`, `som-reading.km`, `Som-Goal-View.km`, `Som-Level-Directive.km`, `som-licensed-directive.km`. See the [level guide](../../../src/resources/som-component-library/level/README.md). |
+| `area` | The explored area whose range contains the character's level. | `Som-Area.km`, `som-known-area.km`, `Som-Area-Choice.km`. See the [area guide](../../../src/resources/som-component-library/area/README.md). |
+| `command` | The known commands that serve a goal, and the exploration attempts hunt rules 10 and 12 send. | `Som-Known-Command.km`, `som-player-command.km`, `Som-Command-Choice.km`. See the [command guide](../../../src/resources/som-component-library/command/README.md). |
 | `route` | The exits to take from one explored room to another. | `Som-Explored-Room.km`, `Som-Room-Exit.km`, `som-explored-exit.km`, `som-player-room.km`, `som-room-area.km`, `Som-Route.km` |
 | `mobile` | Evidence-backed experience sources, and whether aggressive mobiles wander areas on a named route. | `Som-Mobile.km`, `som-player-mobile.km`, `som-wander-area.km`, `Som-Mobile-Choice.km`, `Som-Aggression-View.km` |
+| `alignment` | The side the character keeps, and the mobiles and areas excluded to keep it. | `som-alignment-choice.km`, `som-player-alignment.km`, `som-mobile-align.km`, `Som-Alignment-View.km` |
+| `provision` | Known food and drink sources. | `Som-Provision-Shop.km`, `Som-Food-Source.km`, `Som-Drink-Source.km`, `som-supply-shop.km`, `som-player-shop.km`, `som-player-food.km`, `som-player-drink.km`, `Som-Provision-View.km` |
 | `gear` | Gear observations and sources, observed equipment, and bounded re-gearing through shops, corpses, rooms, and intermediate mobs. | See the [gear guide](../../../src/resources/som-component-library/gear/README.md). |
-| `practice` | The facts a later practice conclusion will read. No rule reads these components yet. | `Som-Learned-Ability.km`, `Som-Practice-State.km`, `Som-Gain-Offer.km`, `Som-Practice-Room.km` |
-| `personality` | The disposition and one bond. No rule reads these components yet. | `Som-Personality.km`, `Som-Social-Connection.km` |
+| `practice` | The facts a later practice conclusion will read. The train view reads learned abilities through `som-known-ability`. This folder still has no rule. | `Som-Learned-Ability.km`, `Som-Practice-State.km`, `Som-Gain-Offer.km`, `Som-Practice-Room.km`. See the [practice guide](../../../src/resources/som-component-library/practice/README.md). |
+| `personality` | How a connection is formed, how often a clan or guild role would be taken, and how a role is played. | `Som-Personality.km`, `som-player-personality.km`, `Som-Personality-View.km`, `Som-Social-Connection.km` |
+| `fiscal` | Which offered gemstones lower the weight of carried wealth. | `som-player-money.km`, `Som-Jewel-Shop.km`, `som-player-jeweler.km`, `Som-Gemstone.km`, `som-gem-shop.km`, `som-player-gem.km`, `Som-Fiscal-Goal.km`, `som-player-fiscal.km`, `Som-Floor.km`, `Som-Purse.km`, `Som-Fiscal-View.km` |
+| `class-race` | The class and the race. Both primary lists are asserted on the race. | `Som-Class.km`, `Som-Race.km`, `som-player-race.km`. See the [class and race guide](../../../src/resources/som-component-library/class-race/README.md). |
+| `train` | The order in which stats and skills are raised. Wisdom is first while it is short. | `Som-Stat.km`, `som-player-train.km`, `Som-Train-View.km`. See the [train guide](../../../src/resources/som-component-library/train/README.md). |
+| `npc` | Which considered beings cannot be attacked, and which consider says are mobiles. | `Som-Npc.km`, `som-player-npc.km`, `Som-Npc-View.km`. See the [npc guide](../../../src/resources/som-component-library/npc/README.md). |
 
 A later chain reads a conclusion an earlier chain wrote.
 
@@ -35,8 +41,14 @@ A later chain reads a conclusion an earlier chain wrote.
 - `som-known-command` is held by the player's situation and declared in `command/som-player-command.km`. `som-area` is held by the projection and declared in `area/som-known-area.km`.
 - `som-route-exits` is the conclusion of the route chain, written in `route/Som-Route.km`. It is the `:seq` of exits to take from one explored room to another. `som-requires-open` and `som-requires-unlock` stay on the exits in that seq.
 - `som-danger-wanderer` is written in `mobile/Som-Aggression-View.km`. It reads `som-route-exits` and `som-room-in-area`. The regear planner does not read it.
+- `som-food-supply` and `som-drink-supply` are written in `provision/Som-Provision-View.km`. The level, route, mobile, and gear chains do not read them.
+- `som-excluded-mobile` is written in `alignment/Som-Alignment-View.km`. `som-optimal-area` ranks `som-aligned-area`. `som-reachable-mobile` and a mobile gear source omit a mobile in that sequence. When no side is asserted, those answers stay as they were.
+- `som-connection-form`, `som-connection-manner`, `som-join-likelihood`, and `som-role-play` are written in `personality/Som-Personality-View.km`. The level directive does not read them.
+- `som-light-gem`, `som-wealth-silver`, and `som-wealth-weight` are written in `fiscal/Som-Fiscal-View.km`. The level, route, mobile, gear, provision, alignment, and personality chains do not read them.
+- `som-stat-order`, `som-skill-order`, and `som-train-order` are written in `train/Som-Train-View.km`. They read the primaries asserted on the race and the learned abilities on `som-known-ability`. The level directive does not read them.
+- `som-unattackable` and `som-attackable` are written in `npc/Som-Npc-View.km`. They read `som-consider-mark`. `som-open-shop` in `provision/Som-Provision-View.km` reads `som-shop-keeper` when that slot is set. The level directive does not read them.
 
-Nine legacy classes retain declarations without behavior of their own. Gear piece and goal metadata now supports re-gearing rules in the same gear folder; practice and personality policies remain absent.
+Nine legacy classes retain declarations without behavior of their own. Gear piece and goal metadata now supports re-gearing rules in the same gear folder. The practice folder still has no rule. The train view orders the stats and skills still to raise. Personality conclusions live on `Som-Personality-View`. `Som-Social-Connection` remains a declaration. `Som-Alignment` remains a declaration. Wear restrictions stay on the gear package. The alignment folder holds the exclusion rules.
 
 The level chain is the chain automation follows today. The caller reads `som-licensed-directive` and sends the first attempt. The clock stays with the caller.
 
@@ -65,3 +77,29 @@ complete strategies are returned. Examined player gear remains observation-only;
 mobile loot additionally needs an evidence-backed conditional combat model.
 After death or any attempted transition, the caller supplies a new observation
 and request. Projected equipment is never installed as actual equipment.
+
+## Food and drink sources
+
+The [provision contract](../../../src/resources/som-component-library/provision/README.md) stores known shops, foods, and drinks on the player's situation. `Som-Provision-View` answers which indexed foods an open shop sells, and which indexed drinks can be bought at an open shop or filled from a fountain into a container an open shop sells. An open shop has a room. A named keeper must be an indexed shopkeeper. Hunger and thirst stay with the caller. `(:seq)` means none of the indexed sources of that kind are complete. Incomplete records stay listed in `som-provision-needs-evidence`, and a complete source remains in its supply beside them. The level hunt, the route search, the aggression view, and the regear planner do not read these conclusions.
+
+The [npc guide](../../../src/resources/som-component-library/npc/README.md) stores considered beings on the player's situation. `som-unattackable` lists beings whose consider mark is `shopkeeper`, `mota`, `pet`, or `charmed`. `som-attackable` lists beings whose mark is a kill verdict. `mota` still needs a type of `healer`, `trainer`, `practicer`, or `changer`. A safe room and the consider trailer do not classify the being. The level directive does not read these conclusions.
+
+## Personality
+
+The [personality contract](../../../src/resources/som-component-library/personality/README.md) stores emotional tendency and social proclivity on the personality linked from the player's situation. `Som-Personality-View` answers how a bond is formed, the emotional manner of that act, how often the character would take a role in a clan or guild, and how the character plays a role. The frequency words are `often`, `rarely`, and `never`. Joy lifts `rarely` to `often` and leaves `never` in place. Anger and fear lower one step. A missing personality link or an unrecognized required feature stays empty, and `som-personality-needs-evidence` names the gap. Speech axes and the bond record stay unread by these rules. Ask a new view after a feature or the company axis changes.
+
+## Fiscal
+
+The [fiscal contract](../../../src/resources/som-component-library/fiscal/README.md) stores gold, silver, jewelry shops, and gemstones on the player's situation. Silver is the unit of wealth, and one gold is 100 silver. Current coin weight uses the asserted split. A gemstone purchase normalizes the coins that remain, then adds the gemstone. `Som-Fiscal-View` answers the silver value, the carried weight, and the offered gemstones that leave that weight strictly lower while an optional wealth target and weight ceiling still hold. A price of 0 is complete and is left out. `(:seq)` means no offer qualifies. Nil means the coins or a carried gemstone are incomplete. The money changer and healer payment were examined and left out. Ask a new view after a coin count, an index, or a gemstone fact changes.
+
+## Class and race
+
+The [class and race guide](../../../src/resources/som-component-library/class-race/README.md) stores a class frame and a race on the player's situation. `som-class-primary` is the one class prime the caller copies onto the race. `som-race-primary` is the race primes in caller order, or `(:seq)` when the race has none. Human is `(:seq)`. The train rules read `som-character-race`. They do not read `som-character-class`. No rule derives either list.
+
+## Train
+
+The [train guide](../../../src/resources/som-component-library/train/README.md) stores known stats and learned abilities on the player's situation. `Som-Train-View` answers `som-stat-order`, `som-skill-order`, and `som-train-order`. Wisdom is first while its current value is below the maximum the caller asserts, because a higher wisdom grants more practices. The class primary follows, then the race primaries in the order asserted, then the other short stats. Abilities whose done mark is `f` and whose group-only mark is `f` follow the stats. `(:seq)` means that side is complete and nothing remains. Nil means that side is incomplete. The combined order waits until both sides have an order. Hit points, mana, and buying a skill with trains were examined and left out. Ask a new view after a stat, a primary, an index, or an ability changes.
+
+## Alignment
+
+The [alignment contract](../../../src/resources/som-component-library/alignment/README.md) stores the creation choice and the latest score alignment on the player's situation. `Som-Alignment-View` answers which indexed mobiles would move the side being kept. A good character stays away from a kill that does not increase alignment across the server's 500-point gap, an evil character stays away from a kill that does not decrease it across that gap, and a neutral character stays away from a change that moves away from 0. When an integer is missing, good excludes good, evil excludes evil, and neutral excludes good and evil. `som-no-align` `t` is never excluded. `som-excluded-area` removes a projected area only when every placed nonplayer there is excluded. `som-optimal-area` ranks what remains. `som-reachable-mobile` omits an excluded mobile before the route search. A mobile gear source whose holder is excluded does not plan. The confirmed gear state's side is the wear fact and is not this side. `(:seq)` means nothing is excluded. Ask a new view after the choice, the score, or a mobile's alignment changes.

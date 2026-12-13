@@ -1,0 +1,26 @@
+;; Som-Npc.km
+;; One being the caller considered.
+;; som-consider-mark is the consider line that separates an NPC from a mobile.
+;; shopkeeper, mota, pet, and charmed cannot be attacked.
+;; mobile is a kill verdict. room is a safe room. refused is the trailer alone.
+;; som-npc-type names the service when the Mota line does not.
+
+(Som-Npc has (superclasses (Thing)))
+
+(som-npc-name has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the name of this being")))
+
+(som-consider-mark has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("shopkeeper, mota, pet, charmed, mobile, room, or refused")))
+
+(som-npc-type has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("shopkeeper, healer, trainer, practicer, changer, pet, or charmed")))

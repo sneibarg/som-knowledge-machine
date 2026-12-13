@@ -2,6 +2,8 @@
 ;; Finding evidence-backed experience sources does not license an attack.
 ;; Reuse the route chain; never turn a remembered sighting into current presence.
 ;; Ask with a new view after evidence, goals, or room exits change.
+;; som-reachable-mobile omits a mobile whose defeat would move the maintained side.
+;; som-experience-mobile keeps that evidence.
 
 (som-mobile-search-from has
   (instance-of (Slot))
@@ -181,6 +183,12 @@
                                  ((the seq-length of (forall-seq ?room in (the som-explored-room of (curr-situation))
                                                        where (?room = (the som-mobile-last-room of ?m))
                                                        ?room)) > 0)
+                                and
+                                 (((the som-excluded-mobile of (a Som-Alignment-View)) = (:seq))
+                                  or
+                                   ((the seq-length of (forall-seq ?banned in (the som-excluded-mobile of (a Som-Alignment-View))
+                                                         where (?banned = ?m)
+                                                         ?banned)) = 0))
                                 and
                                  (has-value (the som-route-exits of (a Som-Route with (som-route-from ((the som-mobile-search-from of Self))) (som-route-to ((the som-mobile-last-room of ?m)))))))
                          ?m)

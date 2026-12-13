@@ -1,0 +1,19 @@
+;; som-gem-shop.km
+;; The jewelry shop that sells this gemstone.
+;; This filename avoids colliding with Som-Gemstone.km on Windows.
+
+(som-gem-shop has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Jewel-Shop))
+  (inverse (som-gem-shop-of))
+  (original-slot (t))
+  (text-gloss ("the jewelry shop that sells this gemstone")))
+
+(som-gem-shop-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("sells this gemstone")))

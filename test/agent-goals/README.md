@@ -148,8 +148,8 @@ loop carrying every output into the next event.
 
 ## Required inputs and coverage still absent
 
-The tests load the 47 `.km` files under `src/resources/som-component-library`,
-including its nine inference-chain folders, and the shipped core `Goal.km`.
+The tests load the 81 `.km` files under `src/resources/som-component-library`,
+including its fifteen inference-chain folders, and the shipped core `Goal.km`.
 The library composition checks assert the vocabulary, inverses, fluent slots,
 and independence from the core Goal/Event model. The gear, practice, and
 personality classes are skeletons; declaring them does not establish goal behavior.

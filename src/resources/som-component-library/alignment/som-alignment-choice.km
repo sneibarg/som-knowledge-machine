@@ -1,0 +1,11 @@
+;; som-alignment-choice.km
+;; The side selected when the character is created.
+;; The caller asserts it in the player situation at bootstrap.
+;; good, neutral, or evil. This is the side the character keeps.
+;; The wear side on a confirmed gear state is a different fact.
+
+(som-alignment-choice has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the side selected at character creation: good, neutral, or evil")))

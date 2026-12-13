@@ -1,0 +1,37 @@
+;; Som-Gemstone.km
+;; One gemstone the caller knows about.
+;; Worth, weight, and price are asserted. This class stores no rate.
+;; som-gem-held t means the gemstone is carried.
+;; An offer points at the jewelry shop that sells it.
+
+(Som-Gemstone has (superclasses (Thing)))
+
+(som-gem-name has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the name of this gemstone")))
+
+(som-gem-worth has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the silver value counted in wealth")))
+
+(som-gem-weight has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the carried weight of this gemstone")))
+
+(som-gem-price has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the shop price in silver")))
+
+(som-gem-held has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("t when this gemstone is carried")))

@@ -1,0 +1,21 @@
+;; som-player-alignment.km
+;; The latest score alignment for this player.
+;; The word, the integer, and the side stay on that Som-Alignment frame.
+;; The caller asserts the side. Replace the link with now-has.
+;; This filename avoids colliding with Som-Alignment.km on Windows.
+
+(som-score-alignment has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Alignment))
+  (inverse (som-score-alignment-of))
+  (original-slot (t))
+  (text-gloss ("the latest score alignment for this player")))
+
+(som-score-alignment-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("is the latest score alignment of")))

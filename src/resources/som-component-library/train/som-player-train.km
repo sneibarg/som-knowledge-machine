@@ -1,0 +1,38 @@
+;; som-player-train.km
+;; The stats and the learned abilities this player has stored.
+;; Each value is one sequence, in the caller's order.
+;; Replace either sequence with now-has.
+;; These filenames avoid colliding with Som-Stat.km on Windows.
+;; som-known-ability reuses Som-Learned-Ability. It does not redeclare those slots.
+
+(som-known-stat has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Stat))
+  (inverse (som-known-stat-of))
+  (original-slot (t))
+  (text-gloss ("includes the stat known to this player")))
+
+(som-known-stat-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("is a stat known to")))
+
+(som-known-ability has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Learned-Ability))
+  (inverse (som-known-ability-of))
+  (original-slot (t))
+  (text-gloss ("includes the learned ability known to this player")))
+
+(som-known-ability-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("is a learned ability known to")))

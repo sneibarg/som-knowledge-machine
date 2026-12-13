@@ -1,0 +1,11 @@
+;; Som-Food-Source.km
+;; One food the caller knows a shop sells.
+;; som-supply-shop names that shop. The view decides whether the shop is usable.
+
+(Som-Food-Source has (superclasses (Thing)))
+
+(som-food-name has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the name of this food")))

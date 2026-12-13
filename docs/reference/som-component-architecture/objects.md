@@ -2,11 +2,11 @@
 
 Every frame the Springs of MUD component library declares. The directory is `src/resources/som-component-library`. The files are grouped by inference chain. Those folders are listed in [the architecture note](README.md). How to load it and how to ask one question are in the [library README](../../../src/resources/som-component-library/README.md). Pace, the notch, and the hunt are also summarized in [Reasoning](reasoning.md). This note names each frame, who writes it, and what a read returns.
 
-The library declares 31 classes and 406 slots. Nine legacy classes remain declarations without behavior of their own. Gear pieces and goals now support the re-gearing query.
+The library declares 49 classes and 551 slots. Nine legacy classes remain declarations without behavior of their own. Gear pieces and goals now support the re-gearing query. Food and drink sources are a separate provision query. Alignment exclusion is a separate query. Personality conclusions are a separate query. Fiscal conclusions are a separate query. Train conclusions are a separate query. Npc conclusions are a separate query. `Som-Alignment` remains a declaration. `Som-Social-Connection` remains a declaration. The train view reads `Som-Learned-Ability`.
 
 `Thing`, `Slot`, `N-to-1`, `*Fluent`, `Situation`, and `text-gen` are built in. They are named here only where a class rule stores a value on `text-gen`.
 
-Each slot this library declares is an instance of `Slot`, cardinality `N-to-1`, fluent status `*Fluent`, with one `text-gloss`. A forward relation also has domain `Thing`, a range, an inverse, and `original-slot` `t`. An inverse declares `instance-of`, `fluent-status`, and `text-gloss`. A later `(every Som-Goal-View has ...)` appends slots. `Som-Goal-View.km` writes the fraction, pace, and notch conclusions. `Som-Level-Directive.km` writes the hunt conclusions onto the same class. `Som-Area-Choice.km` writes the explored-area conclusions onto the same class. `Som-Command-Choice.km` writes the command conclusions onto the same class. `som-command-goal` is declared in that file and is not in the `every` form. The caller asserts it. `Som-Route.km` writes `som-route-found` and `som-route-exits` on `Som-Route`.
+Each slot this library declares is an instance of `Slot`, cardinality `N-to-1`, fluent status `*Fluent`, with one `text-gloss`. A forward relation also has domain `Thing`, a range, an inverse, and `original-slot` `t`. An inverse declares `instance-of`, `fluent-status`, and `text-gloss`. A later `(every Som-Goal-View has ...)` appends slots. `Som-Goal-View.km` writes the fraction, pace, and notch conclusions. `Som-Level-Directive.km` writes the hunt conclusions onto the same class. `Som-Area-Choice.km` writes the explored-area conclusions onto the same class. `Som-Command-Choice.km` writes the command conclusions onto the same class. `som-command-goal` is declared in that file and is not in the `every` form. The caller asserts it. `alignment/Som-Alignment-View.km` writes `som-excluded-area` and `som-aligned-area` onto the same class. `Som-Route.km` writes `som-route-found` and `som-route-exits` on `Som-Route`.
 
 A conclusion slot's class value is `(the <slot>-rule of Self)`. The paired `*-rule` slot holds the expression. Reading either slot runs that expression and returns the same answer. The caller asserts neither. The gloss on every `*-rule` slot is `the rule for <slot>`.
 
@@ -30,12 +30,23 @@ One query is one score, one death, or one view. The caller asserts the goal, the
 | `Som-Room-Exit` | `Som-Room-Exit.km` | One direction that room allows, and whether it must be opened or unlocked. |
 | `Som-Route` | `Som-Route.km` | The exits to take from one explored room to another. |
 | `Som-Social-Connection` | `Som-Social-Connection.km` | Skeleton. One bond. |
-| `Som-Personality` | `Som-Personality.km` | Skeleton. Bearing, company, and manner. |
+| `Som-Personality` | `Som-Personality.km` | Bearing, company, manner, emotional tendency, and social proclivity. |
+| `Som-Personality-View` | `Som-Personality-View.km` | How a connection is formed, how often a clan or guild role would be taken, and how a role is played. |
+| `Som-Jewel-Shop` | `Som-Jewel-Shop.km` | One jewelry shop. The name and the room reuse the shop slots. |
+| `Som-Gemstone` | `Som-Gemstone.km` | One gemstone: worth, weight, price, and whether it is carried. |
+| `Som-Fiscal-Goal` | `Som-Fiscal-Goal.km` | The wealth target and the weight ceiling a purchase is judged against. |
+| `Som-Floor` | `Som-Floor.km` | The nonnegative integer quotient of a numerator and a divisor. |
+| `Som-Purse` | `Som-Purse.km` | A silver total split into gold and silver, and the weight of that split. |
+| `Som-Fiscal-View` | `Som-Fiscal-View.km` | Wealth in silver, the weight of that wealth, and the gemstones that lighten it. |
 | `Som-Gear-Piece` | `Som-Gear-Piece.km` | Skeleton. One studied piece. |
 | `Som-Gear-Report` | `Som-Gear-Report.km` | Skeleton. What one player said about a piece. |
 | `Som-Weapon-Skill` | `Som-Weapon-Skill.km` | Skeleton. One weapon skill and its percent. |
 | `Som-Gear-Goal` | `Som-Gear-Goal.km` | Skeleton. One replace or enchant goal. |
-| `Som-Learned-Ability` | `Som-Learned-Ability.km` | Skeleton. One skill or spell from the practice listing. |
+| `Som-Learned-Ability` | `Som-Learned-Ability.km` | One skill or spell from the practice listing. The practice package declares no rule. The train view reads it. |
+| `Som-Class` | `Som-Class.km` | The class frame. It declares no slot. The class primary is asserted on the race. |
+| `Som-Race` | `Som-Race.km` | The race name, the class primary, and the race primaries in caller order. |
+| `Som-Stat` | `Som-Stat.km` | One attribute: name, current value, and the maximum the caller asserts. |
+| `Som-Train-View` | `Som-Train-View.km` | The stat order, the skill order, and the evidence those orders still need. |
 | `Som-Practice-State` | `Som-Practice-State.km` | Skeleton. Class, trains, and the stale flags. |
 | `Som-Gain-Offer` | `Som-Gain-Offer.km` | Skeleton. One `gain list` row. |
 | `Som-Practice-Room` | `Som-Practice-Room.km` | Skeleton. Whether one room accepted practice or gain. |
@@ -338,7 +349,7 @@ Each room contributes the first exit, in that room's listed order, whose far roo
 
 ## Skeletons
 
-Each class stores `(superclasses (Thing))`. The caller asserts every slot. A read returns that value. No rule writes it, and the level question does not read it. `som-worn-slot` is declared once, on `Som-Gear-Piece`. `Som-Gear-Goal` asserts that same slot for the equipment slot the goal replaces. `som-rejects` is one `:seq` of `good`, `evil`, and `neutral`.
+Each class stores `(superclasses (Thing))`. The caller asserts every slot. A read returns that value. No rule writes it, and the level question does not read it. `Som-Personality-View` reads `som-personality-company`, `som-emotional-tendency`, and `som-social-proclivity`. `som-worn-slot` is declared once, on `Som-Gear-Piece`. `Som-Gear-Goal` asserts that same slot for the equipment slot the goal replaces. `som-rejects` is one `:seq` of `good`, `evil`, and `neutral`.
 
 | Class | Slot | Gloss |
 | --- | --- | --- |
@@ -354,6 +365,8 @@ Each class stores `(superclasses (Thing))`. The caller asserts every slot. A rea
 | `Som-Personality` | `som-bearing` | intent, civil, or sociable |
 | `Som-Personality` | `som-personality-company` | solo, civil, or companion |
 | `Som-Personality` | `som-manner` | spare, plain, or warm |
+| `Som-Personality` | `som-emotional-tendency` | joy, anger, fear, or calm |
+| `Som-Personality` | `som-social-proclivity` | friendly, or using |
 | `Som-Gear-Piece` | `som-short` | the short description |
 | `Som-Gear-Piece` | `som-keyword` | the word look or compare accepted |
 | `Som-Gear-Piece` | `som-location` | worn, carried, room, or other |
@@ -607,3 +620,211 @@ for public contracts, policy and uncertainty limits, and examples.
 | `som-gear-state-of` | `som-player-gear-state.km` | the inverse of som-gear-state. |
 | `som-gear-usable` | `Som-Gear-Piece.km` | Affirmative player-specific usability assessment. |
 | `som-gear-wanted` | `Som-Gear-Goal.km` | Explicit desired worn loadout. |
+
+## Provision additions
+
+`Som-Provision-Shop`, `Som-Food-Source`, `Som-Drink-Source`, and `Som-Provision-View` subclass `Thing`. The new relations are `som-shop-room` / `som-shop-room-of` (range `Som-Explored-Room`), `som-fountain-room` / `som-fountain-room-of` (range `Som-Explored-Room`), `som-supply-shop` / `som-supply-shop-of` (range `Som-Provision-Shop`), `som-known-shop` / `som-known-shop-of` (range `Som-Provision-Shop`, held by the player's situation), `som-known-food` / `som-known-food-of` (range `Som-Food-Source`), `som-known-drink` / `som-known-drink-of` (range `Som-Drink-Source`), and `som-shop-keeper` / `som-shop-keeper-of` (range `Som-Npc`). Forward relations are N-to-1, original slots, with domain Thing. Inverses declare instance-of, cardinality, fluent-status, and text-gloss. Every added slot is fluent. `som-open-shop` and the supply conclusions are on `Som-Provision-View`. The caller asserts no hunger slot and no thirst slot.
+
+| Slot | Declaring file | Meaning |
+| --- | --- | --- |
+| `som-shop-name` | `Som-Provision-Shop.km` | the name of this shop. |
+| `som-shop-room` | `Som-Provision-Shop.km` | the explored room where this shop is. |
+| `som-shop-room-of` | `Som-Provision-Shop.km` | inverse of the shop-room relation. |
+| `som-shop-vessel` | `Som-Provision-Shop.km` | one sequence of fillable container names. Unset or `(:seq)` sells none that are known. |
+| `som-shop-keeper` | `Som-Provision-Shop.km` | the shopkeeper NPC who keeps this shop, when the caller has named one. |
+| `som-shop-keeper-of` | `Som-Provision-Shop.km` | inverse of the shop-keeper relation. |
+| `som-food-name` | `Som-Food-Source.km` | the name of this food. |
+| `som-drink-name` | `Som-Drink-Source.km` | the name of this drink. |
+| `som-drink-means` | `Som-Drink-Source.km` | `buy` or `fill`. Any other value is incomplete. |
+| `som-drink-vessel` | `Som-Drink-Source.km` | the one container name used when the means is `fill`. |
+| `som-fountain-room` | `Som-Drink-Source.km` | the explored room whose fountain fills a container. |
+| `som-fountain-room-of` | `Som-Drink-Source.km` | inverse of the fountain-room relation. |
+| `som-supply-shop` | `som-supply-shop.km` | the shop that sells this food or bought drink. |
+| `som-supply-shop-of` | `som-supply-shop.km` | inverse of the supply-shop relation. |
+| `som-known-shop` | `som-player-shop.km` | the player's ordered shop index. |
+| `som-known-shop-of` | `som-player-shop.km` | inverse of the known-shop relation. |
+| `som-known-food` | `som-player-food.km` | the player's ordered food index. |
+| `som-known-food-of` | `som-player-food.km` | inverse of the known-food relation. |
+| `som-known-drink` | `som-player-drink.km` | the player's ordered drink index. |
+| `som-known-drink-of` | `som-player-drink.km` | inverse of the known-drink relation. |
+| `som-open-shop` | `Som-Provision-View.km` | indexed shops with a room whose keeper, when named, is a shopkeeper. |
+| `som-open-shop-rule` | `Som-Provision-View.km` | the rule for som-open-shop. |
+| `som-food-supply` | `Som-Provision-View.km` | indexed foods whose shop is open. |
+| `som-food-supply-rule` | `Som-Provision-View.km` | the rule for som-food-supply. |
+| `som-drink-supply` | `Som-Provision-View.km` | indexed drinks that can be bought or filled. |
+| `som-drink-supply-rule` | `Som-Provision-View.km` | the rule for som-drink-supply. |
+| `som-provision-needs-evidence` | `Som-Provision-View.km` | incomplete foods, then drinks, then shops that are not open. |
+| `som-provision-needs-evidence-rule` | `Som-Provision-View.km` | the rule for som-provision-needs-evidence. |
+
+Contracts and verification are in the [provision guide](../../../src/resources/som-component-library/provision/README.md).
+
+## Alignment additions
+
+`Som-Alignment-View` subclasses `Thing`. The new relation is `som-score-alignment` / `som-score-alignment-of` (range `Som-Alignment`, held by the player's situation). It is N-to-1, an original slot, with domain Thing. The inverse declares instance-of, cardinality, fluent-status, and text-gloss. `som-alignment-choice` is a fluent on the player situation and is not a relation. `som-mobile-side`, `som-mobile-alignment`, and `som-no-align` are fluents on `Som-Mobile`. `som-maintained-side`, `som-excluded-mobile`, and `som-alignment-needs-evidence` are conclusion/rule pairs on `Som-Alignment-View`. `som-excluded-area` and `som-aligned-area` are conclusion/rule pairs on `Som-Goal-View`. `Som-Alignment` is unchanged and still has no rule. Wear slots `som-alignment-known`, `som-alignment-block`, and `som-rejects` stay on `Som-Gear-Piece`.
+
+| Slot | Declaring file | Meaning |
+| --- | --- | --- |
+| `som-alignment-choice` | `som-alignment-choice.km` | the side selected at character creation: good, neutral, or evil. |
+| `som-score-alignment` | `som-player-alignment.km` | the latest score alignment for this player. |
+| `som-score-alignment-of` | `som-player-alignment.km` | inverse of the score-alignment relation. |
+| `som-mobile-side` | `som-mobile-align.km` | good, neutral, or evil, when the integer is unknown. |
+| `som-mobile-alignment` | `som-mobile-align.km` | the alignment integer of this mobile. |
+| `som-no-align` | `som-mobile-align.km` | t when a defeat of this mobile does not change alignment. |
+| `som-maintained-side` | `Som-Alignment-View.km` | the creation choice, or else the score side. |
+| `som-maintained-side-rule` | `Som-Alignment-View.km` | the rule for som-maintained-side. |
+| `som-excluded-mobile` | `Som-Alignment-View.km` | remembered mobiles whose defeat would move the maintained side. |
+| `som-excluded-mobile-rule` | `Som-Alignment-View.km` | the rule for som-excluded-mobile. |
+| `som-alignment-needs-evidence` | `Som-Alignment-View.km` | excluded mobiles that have neither an integer nor a side. |
+| `som-alignment-needs-evidence-rule` | `Som-Alignment-View.km` | the rule for som-alignment-needs-evidence. |
+| `som-excluded-area` | `Som-Alignment-View.km` | projected areas whose placed nonplayers would all move the maintained side. |
+| `som-excluded-area-rule` | `Som-Alignment-View.km` | the rule for som-excluded-area. |
+| `som-aligned-area` | `Som-Alignment-View.km` | fitting areas that are not excluded for the maintained side. |
+| `som-aligned-area-rule` | `Som-Alignment-View.km` | the rule for som-aligned-area. |
+
+Contracts and verification are in the [alignment guide](../../../src/resources/som-component-library/alignment/README.md).
+
+## Personality additions
+
+`Som-Personality-View` subclasses `Thing`. The new relation is `som-character-personality` / `som-character-personality-of` (range `Som-Personality`, held by the player's situation). It is N-to-1, an original slot, with domain Thing. The inverse declares instance-of, cardinality, fluent-status, and text-gloss. `som-emotional-tendency` and `som-social-proclivity` are fluents on `Som-Personality`. `som-connection-form`, `som-connection-manner`, `som-join-likelihood`, `som-role-play`, and `som-personality-needs-evidence` are conclusion/rule pairs on `Som-Personality-View`. `Som-Social-Connection` is unchanged and still has no rule. Speech slots `som-personality-name`, `som-bearing`, and `som-manner` stay on `Som-Personality` and these rules leave them unread. The view does read `som-personality-company`.
+
+| Slot | Declaring file | Meaning |
+| --- | --- | --- |
+| `som-emotional-tendency` | `Som-Personality.km` | joy, anger, fear, or calm. |
+| `som-social-proclivity` | `Som-Personality.km` | friendly, or using. |
+| `som-character-personality` | `som-player-personality.km` | the personality asserted for this player. |
+| `som-character-personality-of` | `som-player-personality.km` | inverse of the personality relation. |
+| `som-connection-form` | `Som-Personality-View.km` | how this character forms a bond. |
+| `som-connection-form-rule` | `Som-Personality-View.km` | the rule for som-connection-form. |
+| `som-connection-manner` | `Som-Personality-View.km` | happily, heated, wary, or politely. |
+| `som-connection-manner-rule` | `Som-Personality-View.km` | the rule for som-connection-manner. |
+| `som-join-likelihood` | `Som-Personality-View.km` | often, rarely, or never, for taking a role in a clan or guild. |
+| `som-join-likelihood-rule` | `Som-Personality-View.km` | the rule for som-join-likelihood. |
+| `som-role-play` | `Som-Personality-View.km` | how this character plays a role. |
+| `som-role-play-rule` | `Som-Personality-View.km` | the rule for som-role-play. |
+| `som-personality-needs-evidence` | `Som-Personality-View.km` | personality when the link is missing, otherwise each unrecognized required feature. |
+| `som-personality-needs-evidence-rule` | `Som-Personality-View.km` | the rule for som-personality-needs-evidence. |
+
+Contracts and verification are in the [personality guide](../../../src/resources/som-component-library/personality/README.md).
+
+## Fiscal additions
+
+`Som-Jewel-Shop`, `Som-Gemstone`, `Som-Fiscal-Goal`, `Som-Floor`, `Som-Purse`, and `Som-Fiscal-View` subclass `Thing`. The new relations are `som-known-jeweler` / `som-known-jeweler-of` (range `Som-Jewel-Shop`, held by the player's situation), `som-gem-shop` / `som-gem-shop-of` (range `Som-Jewel-Shop`), `som-known-gem` / `som-known-gem-of` (range `Som-Gemstone`, held by the player's situation), and `som-fiscal-goal` / `som-fiscal-goal-of` (range `Som-Fiscal-Goal`, held by the view). Forward relations are N-to-1, original slots, with domain Thing. Inverses declare instance-of, cardinality, fluent-status, and text-gloss. Every added slot is fluent. `Som-Jewel-Shop` reuses `som-shop-name` and `som-shop-room` and does not redeclare them. It is not in the range of `som-known-shop`. `som-gold` and `som-silver` are fluents on the player situation and are not relations. The conclusion/rule pairs are on `Som-Fiscal-View`. `Som-Floor` and `Som-Purse` are the helpers that count coins. `som-gear-coins` is unchanged.
+
+| Slot | File | Gloss |
+| --- | --- | --- |
+| `som-gold` | `som-player-money.km` | gold coins carried. |
+| `som-silver` | `som-player-money.km` | silver coins carried. |
+| `som-known-jeweler` | `som-player-jeweler.km` | includes the jewelry shop known to this player. |
+| `som-known-jeweler-of` | `som-player-jeweler.km` | is a jewelry shop known to. |
+| `som-gem-name` | `Som-Gemstone.km` | the name of this gemstone. |
+| `som-gem-worth` | `Som-Gemstone.km` | the silver value counted in wealth. |
+| `som-gem-weight` | `Som-Gemstone.km` | the carried weight of this gemstone. |
+| `som-gem-price` | `Som-Gemstone.km` | the shop price in silver. |
+| `som-gem-held` | `Som-Gemstone.km` | t when this gemstone is carried. |
+| `som-gem-shop` | `som-gem-shop.km` | the jewelry shop that sells this gemstone. |
+| `som-gem-shop-of` | `som-gem-shop.km` | sells this gemstone. |
+| `som-known-gem` | `som-player-gem.km` | includes the gemstone known to this player. |
+| `som-known-gem-of` | `som-player-gem.km` | is a gemstone known to. |
+| `som-wealth-target` | `Som-Fiscal-Goal.km` | the least silver value wealth may have after a purchase. |
+| `som-weight-ceiling` | `Som-Fiscal-Goal.km` | the greatest wealth weight a purchase may leave. |
+| `som-fiscal-goal` | `som-player-fiscal.km` | is judged against this fiscal goal. |
+| `som-fiscal-goal-of` | `som-player-fiscal.km` | is the fiscal goal of. |
+| `som-floor-numerator` | `Som-Floor.km` | the nonnegative integer to divide. |
+| `som-floor-divisor` | `Som-Floor.km` | the positive divisor. |
+| `som-floor-low` | `Som-Floor.km` | the quotient accumulated so far. |
+| `som-floor-bit` | `Som-Floor.km` | the power of two still to try. |
+| `som-floor-quotient` | `Som-Floor.km` | the nonnegative integer quotient. |
+| `som-floor-quotient-rule` | `Som-Floor.km` | the rule for som-floor-quotient. |
+| `som-purse-value` | `Som-Purse.km` | a silver total to normalize. |
+| `som-purse-gold` | `Som-Purse.km` | gold coins in the normalized remainder. |
+| `som-purse-gold-rule` | `Som-Purse.km` | the rule for som-purse-gold. |
+| `som-purse-silver` | `Som-Purse.km` | silver coins in the normalized remainder. |
+| `som-purse-silver-rule` | `Som-Purse.km` | the rule for som-purse-silver. |
+| `som-purse-weight` | `Som-Purse.km` | carried weight of the normalized coins. |
+| `som-purse-weight-rule` | `Som-Purse.km` | the rule for som-purse-weight. |
+| `som-coin-silver` | `Som-Fiscal-View.km` | gold and silver converted at 100 silver per gold. |
+| `som-coin-silver-rule` | `Som-Fiscal-View.km` | the rule for som-coin-silver. |
+| `som-coin-weight` | `Som-Fiscal-View.km` | carried weight of the asserted gold and silver. |
+| `som-coin-weight-rule` | `Som-Fiscal-View.km` | the rule for som-coin-weight. |
+| `som-held-worth` | `Som-Fiscal-View.km` | silver value of carried gemstones. |
+| `som-held-worth-rule` | `Som-Fiscal-View.km` | the rule for som-held-worth. |
+| `som-held-weight` | `Som-Fiscal-View.km` | carried weight of carried gemstones. |
+| `som-held-weight-rule` | `Som-Fiscal-View.km` | the rule for som-held-weight. |
+| `som-wealth-silver` | `Som-Fiscal-View.km` | coin value plus the value of carried gemstones. |
+| `som-wealth-silver-rule` | `Som-Fiscal-View.km` | the rule for som-wealth-silver. |
+| `som-wealth-weight` | `Som-Fiscal-View.km` | coin weight plus the weight of carried gemstones. |
+| `som-wealth-weight-rule` | `Som-Fiscal-View.km` | the rule for som-wealth-weight. |
+| `som-wealth-met` | `Som-Fiscal-View.km` | t when wealth meets the target, or when no target is set. |
+| `som-wealth-met-rule` | `Som-Fiscal-View.km` | the rule for som-wealth-met. |
+| `som-weight-met` | `Som-Fiscal-View.km` | t when wealth weight meets the ceiling, or when no ceiling is set. |
+| `som-weight-met-rule` | `Som-Fiscal-View.km` | the rule for som-weight-met. |
+| `som-light-gem` | `Som-Fiscal-View.km` | offered gemstones whose purchase lowers wealth weight and keeps the fiscal goal. |
+| `som-light-gem-rule` | `Som-Fiscal-View.km` | the rule for som-light-gem. |
+| `som-fiscal-needs-evidence` | `Som-Fiscal-View.km` | missing coins, incomplete gemstones, and jewelry shops with no room. |
+| `som-fiscal-needs-evidence-rule` | `Som-Fiscal-View.km` | the rule for som-fiscal-needs-evidence. |
+
+Contracts and verification are in the [fiscal guide](../../../src/resources/som-component-library/fiscal/README.md).
+
+## Class and race additions
+
+`Som-Class` and `Som-Race` subclass `Thing`. `Som-Class` declares no slot. `som-class-name` stays on `Som-Practice-State` and is not redeclared. The new relations are `som-character-class` / `som-character-class-of` (range `Som-Class`, held by the player's situation) and `som-character-race` / `som-character-race-of` (range `Som-Race`, held by the player's situation). Forward relations are N-to-1, original slots, with domain Thing. Inverses declare instance-of, cardinality, fluent-status, and text-gloss. Every added slot is fluent. The train rules read `som-character-race`. They do not read `som-character-class`.
+
+| Slot | File | Gloss |
+| --- | --- | --- |
+| `som-race-name` | `Som-Race.km` | human, elf, dwarf, or giant. |
+| `som-class-primary` | `Som-Race.km` | the class primary stat asserted on this race. |
+| `som-race-primary` | `Som-Race.km` | the race primary stats asserted on this race, in caller order. |
+| `som-character-class` | `som-player-race.km` | the class asserted for this player. |
+| `som-character-class-of` | `som-player-race.km` | is the class of. |
+| `som-character-race` | `som-player-race.km` | the race asserted for this player. |
+| `som-character-race-of` | `som-player-race.km` | is the race of. |
+
+Contracts are in the [class and race guide](../../../src/resources/som-component-library/class-race/README.md).
+
+## Train additions
+
+`Som-Stat` and `Som-Train-View` subclass `Thing`. The new relations are `som-known-stat` / `som-known-stat-of` (range `Som-Stat`, held by the player's situation) and `som-known-ability` / `som-known-ability-of` (range `Som-Learned-Ability`, held by the player's situation). Forward relations are N-to-1, original slots, with domain Thing. Inverses declare instance-of, cardinality, fluent-status, and text-gloss. Every added slot is fluent. `som-known-ability` does not redeclare the ability slots. The conclusion/rule pairs are on `Som-Train-View`. None uses `dont-cache-values`.
+
+| Slot | File | Gloss |
+| --- | --- | --- |
+| `som-stat-name` | `Som-Stat.km` | strength, intelligence, wisdom, dexterity, or constitution. |
+| `som-stat-current` | `Som-Stat.km` | the permanent value the caller read. |
+| `som-stat-maximum` | `Som-Stat.km` | the maximum the caller asserts for this stat. |
+| `som-known-stat` | `som-player-train.km` | includes the stat known to this player. |
+| `som-known-stat-of` | `som-player-train.km` | is a stat known to. |
+| `som-known-ability` | `som-player-train.km` | includes the learned ability known to this player. |
+| `som-known-ability-of` | `som-player-train.km` | is a learned ability known to. |
+| `som-stat-gap` | `Som-Train-View.km` | incomplete stats, then a missing wisdom frame, class primary, or race primary. |
+| `som-stat-gap-rule` | `Som-Train-View.km` | the rule for som-stat-gap. |
+| `som-skill-gap` | `Som-Train-View.km` | learned abilities still missing a name, a done mark, or a group-only mark. |
+| `som-skill-gap-rule` | `Som-Train-View.km` | the rule for som-skill-gap. |
+| `som-stat-order` | `Som-Train-View.km` | stats still short of their maximum, wisdom first. |
+| `som-stat-order-rule` | `Som-Train-View.km` | the rule for som-stat-order. |
+| `som-skill-order` | `Som-Train-View.km` | skills still to practice, in the caller's order. |
+| `som-skill-order-rule` | `Som-Train-View.km` | the rule for som-skill-order. |
+| `som-train-order` | `Som-Train-View.km` | the stat order followed by the skill order. |
+| `som-train-order-rule` | `Som-Train-View.km` | the rule for som-train-order. |
+| `som-train-needs-evidence` | `Som-Train-View.km` | the stat gap followed by the skill gap. |
+| `som-train-needs-evidence-rule` | `Som-Train-View.km` | the rule for som-train-needs-evidence. |
+
+Contracts and verification are in the [train guide](../../../src/resources/som-component-library/train/README.md).
+
+## NPC additions
+
+`Som-Npc` and `Som-Npc-View` subclass `Thing`. The new relations are `som-known-npc` / `som-known-npc-of` (range `Som-Npc`, held by the player's situation) and `som-shop-keeper` / `som-shop-keeper-of` (range `Som-Npc`, held by a `Som-Provision-Shop`). Forward relations are N-to-1, original slots, with domain Thing. Inverses declare instance-of, cardinality, fluent-status, and text-gloss. Every added slot is fluent. The conclusion/rule pairs are on `Som-Npc-View`. `som-open-shop` is the provision helper that reads a named keeper. None uses `dont-cache-values`.
+
+| Slot | File | Gloss |
+| --- | --- | --- |
+| `som-npc-name` | `Som-Npc.km` | the name of this being. |
+| `som-consider-mark` | `Som-Npc.km` | shopkeeper, mota, pet, charmed, mobile, room, or refused. |
+| `som-npc-type` | `Som-Npc.km` | shopkeeper, healer, trainer, practicer, changer, pet, or charmed. |
+| `som-known-npc` | `som-player-npc.km` | includes the being this player has considered. |
+| `som-known-npc-of` | `som-player-npc.km` | is a being considered by. |
+| `som-unattackable` | `Som-Npc-View.km` | named beings whose consider mark withholds an attack. |
+| `som-unattackable-rule` | `Som-Npc-View.km` | the rule for som-unattackable. |
+| `som-attackable` | `Som-Npc-View.km` | named beings whose consider mark is a kill verdict. |
+| `som-attackable-rule` | `Som-Npc-View.km` | the rule for som-attackable. |
+| `som-npc-needs-evidence` | `Som-Npc-View.km` | considered beings whose name, mark, or type is not yet settled. |
+| `som-npc-needs-evidence-rule` | `Som-Npc-View.km` | the rule for som-npc-needs-evidence. |
+
+Contracts and verification are in the [npc guide](../../../src/resources/som-component-library/npc/README.md).

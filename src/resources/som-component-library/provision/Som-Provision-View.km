@@ -1,0 +1,201 @@
+;; Som-Provision-View.km
+;; Which known foods and drinks are complete enough to use.
+;; The caller asserts the shop, food, and drink indexes.
+;; This view does not record the character's condition.
+;; Both supplies keep every complete source, in the caller's index order.
+;; (:seq) means none of the indexed sources are complete.
+;; A complete source stays in its supply when other records are incomplete.
+;; som-open-shop is an indexed shop with a room. When som-shop-keeper is
+;; set, that keeper is an indexed NPC whose consider mark is shopkeeper
+;; and whose type is shopkeeper or unset.
+;; som-provision-needs-evidence lists incomplete foods, then incomplete
+;; drinks, then shops that are not open.
+;; The sequences name sources. They do not name a command.
+;; After an index, a container sequence, a keeper, or an NPC fact changes,
+;; ask a new view.
+
+(Som-Provision-View has (superclasses (Thing)))
+
+(som-food-supply has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("known foods whose shop is open")))
+(som-food-supply-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-food-supply")))
+
+(som-drink-supply has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("known drinks bought at an open shop or filled from a fountain into a container an open shop sells")))
+(som-drink-supply-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-drink-supply")))
+
+(som-provision-needs-evidence has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("indexed foods, drinks, and shops that are not yet complete sources")))
+
+(som-open-shop has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("indexed shops with a room whose keeper, when named, is a shopkeeper")))
+(som-open-shop-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-open-shop")))
+(som-provision-needs-evidence-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-provision-needs-evidence")))
+
+(every Som-Provision-View has
+  (som-open-shop ((the som-open-shop-rule of Self)))
+  (som-food-supply ((the som-food-supply-rule of Self)))
+  (som-drink-supply ((the som-drink-supply-rule of Self)))
+  (som-provision-needs-evidence ((the som-provision-needs-evidence-rule of Self)))
+
+  (som-open-shop-rule
+    ((if ((has-value (the som-known-shop of (curr-situation)))
+          and
+           (not ((the som-known-shop of (curr-situation)) = (:seq))))
+         then (forall-seq ?s in (the som-known-shop of (curr-situation))
+                where ((has-value (the som-shop-room of ?s))
+                       and
+                        ((not (has-value (the som-shop-keeper of ?s)))
+                         or
+                          ((has-value (the som-npc-name of (the som-shop-keeper of ?s)))
+                           and
+                            ((not ((the som-npc-name of (the som-shop-keeper of ?s)) = ""))
+                             and
+                              (((the som-consider-mark of (the som-shop-keeper of ?s)) = shopkeeper)
+                               and
+                                (((not (has-value (the som-npc-type of (the som-shop-keeper of ?s))))
+                                  or
+                                   ((the som-npc-type of (the som-shop-keeper of ?s)) = shopkeeper))
+                                 and
+                                  ((has-value (the som-known-npc of (curr-situation)))
+                                   and
+                                    ((not ((the som-known-npc of (curr-situation)) = (:seq)))
+                                     and
+                                      ((the seq-length of
+                                        (forall-seq ?k in (the som-known-npc of (curr-situation))
+                                          where (?k = (the som-shop-keeper of ?s))
+                                          ?k)) > 0)))))))))
+                ?s)
+         else (:seq))))
+
+  (som-food-supply-rule
+    ((if ((has-value (the som-known-food of (curr-situation)))
+          and
+           (not ((the som-known-food of (curr-situation)) = (:seq)))
+          and
+           (has-value (the som-known-shop of (curr-situation)))
+          and
+           (not ((the som-known-shop of (curr-situation)) = (:seq))))
+         then (forall-seq ?f in (the som-known-food of (curr-situation))
+                where ((has-value (the som-supply-shop of ?f))
+                       and
+                        ((not ((the som-open-shop of Self) = (:seq)))
+                         and
+                          ((the seq-length of
+                            (forall-seq ?s in (the som-open-shop of Self)
+                              where (?s = (the som-supply-shop of ?f))
+                              ?s)) > 0)))
+                ?f)
+         else (:seq))))
+
+  (som-drink-supply-rule
+    ((if ((has-value (the som-known-drink of (curr-situation)))
+          and
+           (not ((the som-known-drink of (curr-situation)) = (:seq)))
+          and
+           (has-value (the som-known-shop of (curr-situation)))
+          and
+           (not ((the som-known-shop of (curr-situation)) = (:seq))))
+         then (forall-seq ?d in (the som-known-drink of (curr-situation))
+                where ((((the som-drink-means of ?d) = buy)
+                        and
+                         (has-value (the som-supply-shop of ?d))
+                        and
+                         ((not ((the som-open-shop of Self) = (:seq)))
+                          and
+                           ((the seq-length of
+                             (forall-seq ?s in (the som-open-shop of Self)
+                               where (?s = (the som-supply-shop of ?d))
+                               ?s)) > 0)))
+                       or
+                        (((the som-drink-means of ?d) = fill)
+                         and
+                          (has-value (the som-fountain-room of ?d))
+                         and
+                          (has-value (the som-drink-vessel of ?d))
+                         and
+                          (not ((the som-drink-vessel of ?d) = ""))
+                         and
+                          ((not ((the som-open-shop of Self) = (:seq)))
+                           and
+                            ((the seq-length of
+                              (forall-seq ?s in (the som-open-shop of Self)
+                                where ((has-value (the som-shop-vessel of ?s))
+                                       and
+                                        (not ((the som-shop-vessel of ?s) = (:seq)))
+                                       and
+                                        ((the seq-length of
+                                          (forall-seq ?v in (the som-shop-vessel of ?s)
+                                            where (?v = (the som-drink-vessel of ?d))
+                                            ?v)) > 0))
+                                ?s)) > 0))))
+                ?d)
+         else (:seq))))
+
+  (som-provision-needs-evidence-rule
+    ((((if ((has-value (the som-known-food of (curr-situation)))
+            and
+             (not ((the som-known-food of (curr-situation)) = (:seq))))
+           then (forall-seq ?f in (the som-known-food of (curr-situation))
+                  where (((the som-food-supply of Self) = (:seq))
+                         or
+                          ((the seq-length of
+                            (forall-seq ?m in (the som-food-supply of Self)
+                              where (?m = ?f)
+                              ?m)) = 0))
+                  ?f)
+           else (:seq))
+      append
+      (if ((has-value (the som-known-drink of (curr-situation)))
+           and
+            (not ((the som-known-drink of (curr-situation)) = (:seq))))
+          then (forall-seq ?d in (the som-known-drink of (curr-situation))
+                 where (((the som-drink-supply of Self) = (:seq))
+                        or
+                         ((the seq-length of
+                           (forall-seq ?m in (the som-drink-supply of Self)
+                             where (?m = ?d)
+                             ?m)) = 0))
+                 ?d)
+          else (:seq)))
+     append
+     (if ((has-value (the som-known-shop of (curr-situation)))
+          and
+           (not ((the som-known-shop of (curr-situation)) = (:seq))))
+         then (forall-seq ?s in (the som-known-shop of (curr-situation))
+                where (((the som-open-shop of Self) = (:seq))
+                       or
+                        ((the seq-length of
+                          (forall-seq ?m in (the som-open-shop of Self)
+                            where (?m = ?s)
+                            ?m)) = 0))
+                ?s)
+         else (:seq))))))

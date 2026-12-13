@@ -1,0 +1,52 @@
+;; Som-Provision-Shop.km
+;; One shop the caller knows about.
+;; A room names where the shop is. A container sequence names the
+;; fillable containers it sells. Unset or (:seq) sells none that are known.
+;; A shop with a room and no containers is still a known shop.
+;; som-shop-keeper, when set, is the NPC whose consider mark is shopkeeper.
+
+(Som-Provision-Shop has (superclasses (Thing)))
+
+(som-shop-name has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the name of this shop")))
+
+(som-shop-room has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Explored-Room))
+  (inverse (som-shop-room-of))
+  (original-slot (t))
+  (text-gloss ("the explored room where this shop is")))
+
+(som-shop-room-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("is the room of this shop")))
+
+(som-shop-vessel has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the fillable containers this shop sells, one sequence of names")))
+
+(som-shop-keeper has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Npc))
+  (inverse (som-shop-keeper-of))
+  (original-slot (t))
+  (text-gloss ("the shopkeeper NPC who keeps this shop, when the caller has named one")))
+
+(som-shop-keeper-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("keeps this shop")))

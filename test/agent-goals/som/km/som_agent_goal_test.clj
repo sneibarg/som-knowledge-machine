@@ -180,7 +180,17 @@
            "Som-Route" "som-explored-exit" "som-player-room"
            "Som-Mobile" "Som-Mobile-Choice" "som-player-mobile"
            "Som-Aggression-View" "som-wander-area" "som-room-area"
-           "Som-Gear-State" "Som-Gear-Projection" "Som-Gear-Source" "Som-Gear-Step" "Som-Regear-Task" "Som-Regear-Choice" "Som-Regear-Request" "som-player-gear-source" "som-player-gear-state"}
+           "Som-Gear-State" "Som-Gear-Projection" "Som-Gear-Source" "Som-Gear-Step" "Som-Regear-Task" "Som-Regear-Choice" "Som-Regear-Request" "som-player-gear-source" "som-player-gear-state"
+           "Som-Provision-Shop" "Som-Food-Source" "Som-Drink-Source" "Som-Provision-View"
+           "som-supply-shop" "som-player-shop" "som-player-food" "som-player-drink"
+           "som-alignment-choice" "som-player-alignment" "som-mobile-align" "Som-Alignment-View"
+           "som-player-personality" "Som-Personality-View"
+           "Som-Jewel-Shop" "som-player-jeweler" "Som-Gemstone" "som-gem-shop"
+           "som-player-gem" "Som-Fiscal-Goal" "som-player-fiscal" "Som-Floor"
+           "Som-Purse" "Som-Fiscal-View" "som-player-money"
+           "Som-Class" "Som-Race" "som-player-race"
+           "Som-Stat" "som-player-train" "Som-Train-View"
+           "Som-Npc" "som-player-npc" "Som-Npc-View"}
          (set (utils/elements (:value loaded)))))
   (value-is (on loaded "(the superclasses of Som-Agentic-Player)") "(Situation)")
   (value-is (on loaded "(the superclasses of Som-Level-Goal)") "(Thing)")
@@ -257,7 +267,7 @@
   (let [files (->> (io/file agent-dir)
                    file-seq
                    (filter #(and (.isFile %) (str/ends-with? (.getName %) ".km"))))]
-    (is (= 47 (count files)))
+    (is (= 81 (count files)))
     (doseq [file files
             :let [text (slurp file)]]
       (is (not (str/includes? text "anonymous-instancep")) (.getName file))

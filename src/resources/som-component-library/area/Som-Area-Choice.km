@@ -10,6 +10,9 @@
 ;;
 ;; som-areas-known stays the boolean hunt rule 3 reads. This file does
 ;; not license a directive and does not name a path.
+;; som-optimal-area ranks som-aligned-area. That sequence is the fitting
+;; areas with alignment exclusions removed. When no side is asserted,
+;; the two sequences are the same.
 
 (som-explored-area has (instance-of (Slot)) (cardinality (N-to-1)) (fluent-status (*Fluent)) (text-gloss ("explored areas, in the caller's order")))
 (som-explored-area-rule has (instance-of (Slot)) (cardinality (N-to-1)) (fluent-status (*Fluent)) (text-gloss ("the rule for som-explored-area")))
@@ -50,13 +53,13 @@
                           ?a))))
 
   (som-optimal-area-rule
-    ((if ((has-value (the som-fitting-area of Self))
+    ((if ((has-value (the som-aligned-area of Self))
           and
-          (not ((the som-fitting-area of Self) = (:seq))))
+          (not ((the som-aligned-area of Self) = (:seq))))
          then (the1 of
-               (forall-seq ?a in (the som-fitting-area of Self)
+               (forall-seq ?a in (the som-aligned-area of Self)
                            where ((the seq-length of
-                                   (forall-seq ?b in (the som-fitting-area of Self)
+                                   (forall-seq ?b in (the som-aligned-area of Self)
                                                where (((the som-level-low of ?b)
                                                        > (the som-level-low of ?a))
                                                       or

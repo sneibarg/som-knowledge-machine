@@ -109,6 +109,8 @@ Attempts do not use these preferences: `practice`, `train`, `eat`, `drink`, `fol
 
 The category that contains a slash is the string `"information / communication"`. An unquoted slash would divide.
 
+The [level guide](../../../src/resources/som-component-library/level/README.md) has the assertion example and the acceptance cases.
+
 ## Absent on purpose
 
 Rules 5 and 6 are the opponent branches in the strategy notes. They are not encoded. `som-opponent-outlook` stays empty, and a missing consider is still rule 8, including while fighting. An idle fighting view with a clear or empty health line, no mobiles, and no exits is rule 14.
@@ -123,13 +125,13 @@ The header of `Som-Level-Directive.km` names the four engine rules that have alr
 
 `som-optimal-area` is one fitting area. The greatest `som-level-low` wins, because that range starts closest to the character and is the content that still counts toward the next level. The same low end breaks by the least `som-level-high`. The same bounds keep the caller's order. The slot is empty when no explored area contains the level.
 
-The choice does not read pace, the notch, or `som-areas-known`. It does not license a directive. Hunt rule 3 is unchanged.
+The choice does not read pace, the notch, or `som-areas-known`. It does not license a directive. Hunt rule 3 is unchanged. The [area guide](../../../src/resources/som-component-library/area/README.md) has the assertion example and the acceptance cases.
 
 ## Learned commands
 
 `som-known-command` is one `:seq` on the current situation, in the order bootstrap stored the commands. The view copies that seq onto `som-player-command` when it has a value and is not `(:seq)`. Another situation does not see it.
 
-`som-command-heading` is the stored `som-command-category` when that category has a value and is not `""`. Otherwise it is the SUMMARY heading whose name equals `som-command-name`. `consider` is not on the SUMMARY index. Its blank heading is `"information / communication"`. A stored category wins, including when it differs from the SUMMARY heading. The command name `where` is the string `"where"`, and `delete` is the string `"delete"`.
+`som-command-heading` is the stored `som-command-category` when that category has a value and is not `""`. Otherwise it is the SUMMARY heading whose name equals `som-command-name`. The SUMMARY row for `consider` is `"information / communication"`. A stored category wins, including when it differs from the SUMMARY heading. The command name `where` is the string `"where"`, and `delete` is the string `"delete"`.
 
 `som-command-allowed` is `t` when the name has a value and is not `quit`, `"delete"`, `murder`, `steal`, `password`, or `"!"`.
 
@@ -138,6 +140,8 @@ The choice does not read pace, the notch, or `som-areas-known`. It does not lice
 `som-command-for-goal` is every allowed command on `som-player-command` whose heading equals that category, in bootstrap order. A stored category `movement` on `kill` includes `kill` in `explore` and leaves it out of `engage`.
 
 `som-exploration-attempt` reads `som-licensed-rule`. It does not read `som-command-goal`, and it does not require `som-optimal-area`. The area those steps serve, when one explored area fits the level, remains `som-optimal-area`. The attempts do not name a path. Every licensed rule other than 10 and 12 leaves the slot empty.
+
+The [command guide](../../../src/resources/som-component-library/command/README.md) has the assertion example and the acceptance cases.
 
 ## Exits to a destination
 
@@ -213,3 +217,79 @@ therefore does not prove impossibility or global optimality. The
 [gear guide](../../../src/resources/som-component-library/gear/README.md)
 specifies outcome meanings, assumptions, fresh requests after death and refusal,
 and the separation of projections from observations.
+
+## Food and drink sources
+
+`Som-Provision-View` reads the current player's `som-known-food`, `som-known-drink`, and `som-known-shop` sequences. Hunger and thirst stay with the caller. The view records sources only.
+
+`som-open-shop` keeps each indexed shop that has `som-shop-room`. When `som-shop-keeper` is unset, that room is enough. When the keeper is set, the keeper has a name, `som-consider-mark` `shopkeeper`, a type of `shopkeeper` or unset, and a place on `som-known-npc`. `som-food-supply` keeps each indexed food whose `som-supply-shop` is a member of `som-open-shop`. `som-drink-supply` keeps a drink with `som-drink-means` `buy` under that same shop test. It keeps a drink with `som-drink-means` `fill` when `som-fountain-room` is set, `som-drink-vessel` is a name other than `""`, and some open shop lists that name in `som-shop-vessel`. Both results follow caller index order and include every match. A waterskin is the container string `"waterskin"` on the shop. The fountain is `som-fountain-room` on the drink.
+
+`(:seq)` means none of the indexed sources of that kind are complete, or that index is missing or empty. A missing shop index makes both supplies `(:seq)`. A complete source stays in its supply when another indexed record is incomplete. `som-provision-needs-evidence` appends the foods absent from the food supply, the drinks absent from the drink supply, and the indexed shops absent from `som-open-shop`. Membership against an empty supply uses the empty-sequence test first, so the rule does not walk `(:seq)`.
+
+The rules do not rank the sources and do not search a route. They do not emit `buy`, `fill`, or use. A healer, a trainer, a practicer, a changer, a pet, a charmed creature, and a kill verdict do not keep a shop. After an index, a container sequence, a keeper, or an NPC fact changes, the caller asks a new `Som-Provision-View`. The [provision guide](../../../src/resources/som-component-library/provision/README.md) has the assertion example and the acceptance cases.
+
+## Alignment
+
+`Som-Alignment-View` reads `som-alignment-choice` on the current player. When that slot is empty it reads `som-alignment-side` of `som-score-alignment`. The confirmed gear state's `som-alignment-side` is not read. Empty means `som-excluded-mobile` and `som-excluded-area` are `(:seq)`, `som-aligned-area` is `som-fitting-area`, and the mobile and gear selections are unchanged.
+
+When the mobile integer and the score integer both have values, the cost follows the server's alignment change. Let the difference be the mobile integer minus the score integer. Good excludes a difference greater than or equal to -500. Evil excludes a difference less than or equal to 500. A positive neutral score excludes a difference less than -500. A negative neutral score excludes a difference greater than 500. A score of 0 excludes a difference past 500 in either direction. The rules do not compute the size of the change and do not encode an experience award.
+
+When either integer is missing and `som-mobile-side` has a value, good excludes good, evil excludes evil, and neutral excludes good and evil. When neither the integer nor the side is known, the mobile is excluded and `som-alignment-needs-evidence` lists it. `som-player` `t` and `som-no-align` `t` stay out of both sequences. Membership against `(:seq)` uses the empty-sequence test first.
+
+`som-excluded-area` walks the projection's areas. An area is included when at least one indexed nonplayer has a last room in that area and every such nonplayer is excluded. A mixed area stays out of the sequence. `som-optimal-area` then applies the existing greatest-low, least-high, caller-order ranking to `som-aligned-area`. An empty aligned sequence leaves the optimal area empty.
+
+`som-reachable-mobile` tests membership in `som-excluded-mobile` before it builds a route. `som-experience-mobile` is not filtered. The mobile branch of gear eligibility uses the same membership test. Room, shop, and corpse branches do not. A fresh `Som-Alignment-View` is created for each of those questions, so the answer is not cached on the mobile. The view that was already read keeps its previous sequence. The [alignment guide](../../../src/resources/som-component-library/alignment/README.md) has the assertion example and the acceptance cases.
+
+## Practice facts
+
+The practice package stores the class, the train count, the listing, the gain rows, and the room marks. The caller asserts every slot. A read returns that value. No rule chooses a session. The level directive does not read these frames. `som-class-name` stays unread by the personality view. The train view reads `Som-Learned-Ability` through `som-known-ability`. It does not read the practice state, the gain rows, or the room marks. The [practice guide](../../../src/resources/som-component-library/practice/README.md) has the assertion example.
+
+## Personality
+
+`Som-Personality-View` reads `som-character-personality` on the current player. The features sit on that `Som-Personality`. `som-emotional-tendency` is `joy`, `anger`, `fear`, or `calm`. `som-social-proclivity` is `friendly` or `using`. `som-personality-company`, when set to `solo`, `civil`, or `companion`, narrows connection and joining. An empty company is its own case. A company value outside those three words leaves the two conclusions that read it empty. `som-personality-name`, `som-bearing`, and `som-manner` are not read. `som-class-name` is not read. The bond's standing is not written.
+
+`som-connection-form` is `accompany`, `greet`, `receive`, or `offer` for a friendly proclivity, and `enlist`, `bargain`, `extract`, or `trade` for a using proclivity, in the company order companion, civil, solo, and empty. `som-connection-manner` is `happily`, `heated`, `wary`, or `politely` from the tendency. The first and the last of those manner words are the component library's `*happily` and `*politely`.
+
+`som-join-likelihood` starts from proclivity and company, then shifts along `never`, `rarely`, `often`. Those three words are the component library's frequency constants. Companion starts at `often`. Civil and friendly, an empty company and friendly, and solo and using start at `rarely`. Civil and using, and an empty company and using, start at `often`. Solo and friendly starts at `never`. Joy moves `rarely` to `often` and leaves `never` in place. Anger and fear move `often` to `rarely` and `rarely` to `never`. Calm leaves the base in place. An empty tendency leaves the likelihood empty. `never` is the supported refusal.
+
+`som-role-play` crosses the four tendencies with the two proclivities: `generous`, `charming`, `staunch`, `commanding`, `sheltering`, `indirect`, `even-handed`, and `calculated`. Company does not change it.
+
+`som-personality-needs-evidence` is `(:seq personality)` when the link is missing. Otherwise it appends `social-proclivity` when that feature is missing or unrecognized, then `emotional-tendency` on the same test. `(:seq)` means both required features are recognized. After a feature, the company axis, or the link changes, the caller asks a new `Som-Personality-View`. The view already read keeps its previous answer. The [personality guide](../../../src/resources/som-component-library/personality/README.md) has the assertion example and the acceptance cases.
+
+## Fiscal
+
+Silver is the unit of wealth. One gold is 100 silver. That rate is a rule constant. `som-coin-silver` is the gold count times 100, plus the silver count. Both counts must be present and nonnegative. `som-wealth-silver` adds `som-held-worth`. A carried gemstone counts its `som-gem-worth`. An offer does not.
+
+`som-coin-weight` uses the asserted split, not a normalized purse. The carried weight is the quotient of the silver count divided by 10, plus the quotient of twice the gold count divided by 5. Knowledge Machine `/` is an exact ratio, so those quotients are `Som-Floor`. The bit starts at 1048576 and the largest quotient is 2097151. The twenty-one steps from that bit are written in one frame. A recursive frame for that start bit crosses the goal-stack ceiling of 400 once a purse is built inside another rule. A smaller bit still takes one step and recurses, and the bit stops at 1 so it is not divided. Callers use the divisors 10, 5, and 100. A quotient above 2097151 saturates. That bound is not tested.
+
+A purchase pays the shop price in coins. Held gemstones are not spent. `Som-Purse` divides the silver that remains by 100. The quotient is the gold left, and the remainder is the silver left. The weight of that split uses the same two quotients. Ten silver weigh 1. Five gold weigh 2.
+
+`som-light-gem` keeps an indexed offer when its price is greater than 0, its price is at most the coin silver, the shop is an indexed jewelry shop with a room, and the weight after the purchase is strictly less than `som-wealth-weight`. The weight after the purchase is the purse weight of the coins that remain, plus the weight of gemstones already carried, plus the offer's weight. When the view's fiscal goal has `som-wealth-target`, the silver value after the purchase must meet it. When that goal has `som-weight-ceiling`, the weight after the purchase must fit under it. An empty target or an empty ceiling leaves that test unused. A missing goal leaves both unused. A price of 0 is complete and is left out. An incomplete offer stays out of `som-light-gem` and is named by `som-fiscal-needs-evidence`. It does not hide a lighter offer. An incomplete carried gemstone makes `som-held-worth`, `som-held-weight`, `som-wealth-silver`, `som-wealth-weight`, and `som-light-gem` empty, and the evidence list names that gemstone.
+
+`(:seq)` means the picture is complete and no offer qualifies. Nil means the coins or a carried gemstone are incomplete. The evidence list appends a missing or negative gold count, a missing or negative silver count, incomplete carried gemstones, incomplete offers, and indexed jewelry shops with no room.
+
+The money changer was examined and left out. Its fee is a coin exchange, not a gemstone purchase. Healer payment was examined and left out. The jeweller's profit rate was examined and is not encoded. The caller asserts each gemstone's price, worth, and weight. The rules do not emit `buy` or `give`. `som-gear-coins` stays the gear integer. After a coin count, an index, or a gemstone fact changes, the caller asks a new `Som-Fiscal-View`. The view already read keeps its previous answer. The [fiscal guide](../../../src/resources/som-component-library/fiscal/README.md) has the assertion example and the acceptance cases.
+
+## Class and race
+
+`som-class-primary` and `som-race-primary` are caller facts on `Som-Race`. The class prime is not stored on `Som-Class` and is not read from `som-class-name`. `som-race-primary` `(:seq)` means the race has no primary of its own. An unset race-primary slot is incomplete. The game's class primes are mage intelligence, cleric wisdom, thief dexterity, and warrior strength. The game's race primes are human none, elf intelligence then dexterity, dwarf strength then wisdom then constitution, and giant strength then constitution. Those lists are what the caller asserts. No rule contains the table. The [class and race guide](../../../src/resources/som-component-library/class-race/README.md) has the assertion example.
+
+## Train
+
+Wisdom is the first stat while `som-stat-current` is less than `som-stat-maximum`. A higher wisdom grants more practice sessions at the next level. That is a rule constant. The practice-per-wisdom table is not encoded. After wisdom, the order is the class primary asserted on the race, when that name is not wisdom and that stat is short, then the race primaries in caller order, skipping wisdom and the class primary, then any other short stat named strength, intelligence, dexterity, or constitution that is not already placed and that matches exactly one known stat. A stat at its maximum is omitted. Wisdom is not repeated from the remainder.
+
+`som-skill-order` keeps indexed abilities whose `som-ability-done` is `f` and whose `som-group-only` is `f`, in caller order. The percent is not a sort key. `som-train-order` appends the stat order and then the skill order. A skill is not placed ahead of a stat that is still short.
+
+`som-stat-order` is empty when `som-stat-gap` is not `(:seq)`. `som-skill-order` is empty when `som-skill-gap` is not `(:seq)`. `som-train-order` is empty unless both orders have a value, including `(:seq)`. An incomplete skill does not hide a complete stat order. A missing race link makes the stat gap `(:seq race)` and leaves a complete skill order in place. The combined order waits.
+
+Hit points and mana were examined and left out. They have no maximum. `gain convert`, `gain points`, and buying a skill with trains were examined and left out. The racial maximum table and the class-primary bonus are not encoded. The caller asserts `som-stat-maximum`. After a stat, a primary, an index, or an ability changes, the caller asks a new `Som-Train-View`. The view already read keeps its previous answer. The [train guide](../../../src/resources/som-component-library/train/README.md) has the assertion example and the acceptance cases.
+
+## Considered beings
+
+`som-consider-mark` is the reason consider gave. `shopkeeper` is `The shopkeeper wouldn't like that.` `mota` is `I don't think Mota would approve.` `pet` is the cuddly refusal. `charmed` is `You don't own that monster.` `mobile` is one of the seven kill verdicts. `room` is `Not in this room.` `refused` is `Don't even think about it.` when no reason line was stored. Springs appends that trailer after every safety reason. The trailer is not a second mark.
+
+`som-unattackable` keeps a named being whose mark is `shopkeeper`, `mota`, `pet`, or `charmed`. A missing or clashing type stays in that sequence. `som-attackable` keeps a named being whose mark is `mobile`. `som-npc-needs-evidence` lists a missing name, a mark outside those seven, `room`, `refused`, a `mota` mark without `healer`, `trainer`, `practicer`, or `changer`, and a mark paired with a different type.
+
+The four services behind `mota` share one sentence because `is_safe` tests `ACT_TRAIN`, `ACT_PRACTICE`, `ACT_IS_HEALER`, and `ACT_IS_CHANGER` with one reply. A shop is tested first, so a keeper who also heals considers as a shopkeeper. The special functions in ROM's `spec_table` were examined and left on the mobile. A kill verdict is their consider result unless a shop or one of those four bits is also set.
+
+`(:seq)` means none, or the index is missing or empty. The level directive, the aggression view, and the mobile choice do not read these sequences. The caller keeps an unattackable being off `som-known-mobile` and off `som-reading`. After an index, a mark, or a type changes, the caller asks a new `Som-Npc-View`. The view already read keeps its previous answer. The [npc guide](../../../src/resources/som-component-library/npc/README.md) has the assertion example and the acceptance cases.

@@ -1,0 +1,19 @@
+;; som-supply-shop.km
+;; The shop that sells this food or this bought drink.
+;; A filled drink does not use this slot.
+
+(som-supply-shop has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Provision-Shop))
+  (inverse (som-supply-shop-of))
+  (original-slot (t))
+  (text-gloss ("the shop that sells this")))
+
+(som-supply-shop-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("sells this")))

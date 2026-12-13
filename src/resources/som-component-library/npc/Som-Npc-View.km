@@ -1,0 +1,144 @@
+;; Som-Npc-View.km
+;; Which considered beings cannot be attacked, and which are mobiles.
+;; The caller asserts the consider mark. The Mota line still needs a type.
+;; som-unattackable keeps every protected mark, in caller order, including a
+;; record whose type is still open. som-attackable keeps mark mobile.
+;; (:seq) means none. A named record can be withheld from attack while it
+;; remains in som-npc-needs-evidence.
+;; The sequences name beings. They do not name a command.
+;; After an index or a mark or a type changes, ask a new view.
+
+(Som-Npc-View has (superclasses (Thing)))
+
+(som-unattackable has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("named beings whose consider mark withholds an attack")))
+(som-unattackable-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-unattackable")))
+
+(som-attackable has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("named beings whose consider mark is a kill verdict")))
+(som-attackable-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-attackable")))
+
+(som-npc-needs-evidence has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("considered beings whose name, mark, or type is not yet settled")))
+(som-npc-needs-evidence-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-npc-needs-evidence")))
+
+(every Som-Npc-View has
+  (som-unattackable ((the som-unattackable-rule of Self)))
+  (som-attackable ((the som-attackable-rule of Self)))
+  (som-npc-needs-evidence ((the som-npc-needs-evidence-rule of Self)))
+
+  (som-unattackable-rule
+    ((if ((has-value (the som-known-npc of (curr-situation)))
+          and
+           (not ((the som-known-npc of (curr-situation)) = (:seq))))
+         then (forall-seq ?n in (the som-known-npc of (curr-situation))
+                where ((has-value (the som-npc-name of ?n))
+                       and
+                        ((not ((the som-npc-name of ?n) = ""))
+                         and
+                          (((the som-consider-mark of ?n) = shopkeeper)
+                           or
+                            (((the som-consider-mark of ?n) = mota)
+                             or
+                              (((the som-consider-mark of ?n) = pet)
+                               or
+                                ((the som-consider-mark of ?n) = charmed))))))
+                ?n)
+         else (:seq))))
+
+  (som-attackable-rule
+    ((if ((has-value (the som-known-npc of (curr-situation)))
+          and
+           (not ((the som-known-npc of (curr-situation)) = (:seq))))
+         then (forall-seq ?n in (the som-known-npc of (curr-situation))
+                where ((has-value (the som-npc-name of ?n))
+                       and
+                        ((not ((the som-npc-name of ?n) = ""))
+                         and
+                          ((the som-consider-mark of ?n) = mobile)))
+                ?n)
+         else (:seq))))
+
+  (som-npc-needs-evidence-rule
+    ((if ((has-value (the som-known-npc of (curr-situation)))
+          and
+           (not ((the som-known-npc of (curr-situation)) = (:seq))))
+         then (forall-seq ?n in (the som-known-npc of (curr-situation))
+                where (((not (has-value (the som-npc-name of ?n)))
+                        or
+                         ((the som-npc-name of ?n) = ""))
+                       or
+                        ((((not ((the som-consider-mark of ?n) = shopkeeper))
+                           and
+                            ((not ((the som-consider-mark of ?n) = mota))
+                             and
+                              ((not ((the som-consider-mark of ?n) = pet))
+                               and
+                                ((not ((the som-consider-mark of ?n) = charmed))
+                                 and
+                                  ((not ((the som-consider-mark of ?n) = mobile))
+                                   and
+                                    ((not ((the som-consider-mark of ?n) = room))
+                                     and
+                                      (not ((the som-consider-mark of ?n) = refused))))))))
+                          or
+                           ((((the som-consider-mark of ?n) = room)
+                             or
+                              ((the som-consider-mark of ?n) = refused))
+                            or
+                             ((((the som-consider-mark of ?n) = mota)
+                               and
+                                ((not (has-value (the som-npc-type of ?n)))
+                                 or
+                                  ((not ((the som-npc-type of ?n) = healer))
+                                   and
+                                    ((not ((the som-npc-type of ?n) = trainer))
+                                     and
+                                      ((not ((the som-npc-type of ?n) = practicer))
+                                       and
+                                        (not ((the som-npc-type of ?n) = changer)))))))
+                              or
+                               ((((the som-consider-mark of ?n) = shopkeeper)
+                                 and
+                                  ((has-value (the som-npc-type of ?n))
+                                   and
+                                    (not ((the som-npc-type of ?n) = shopkeeper))))
+                                or
+                                 ((((the som-consider-mark of ?n) = pet)
+                                   and
+                                    ((has-value (the som-npc-type of ?n))
+                                     and
+                                      (not ((the som-npc-type of ?n) = pet))))
+                                  or
+                                   ((((the som-consider-mark of ?n) = charmed)
+                                     and
+                                      ((has-value (the som-npc-type of ?n))
+                                       and
+                                        (not ((the som-npc-type of ?n) = charmed))))
+                                    or
+                                     (((the som-consider-mark of ?n) = mobile)
+                                      and
+                                       (has-value (the som-npc-type of ?n)))))))))))
+                ?n)
+         else (:seq)))))

@@ -1,0 +1,21 @@
+;; som-player-personality.km
+;; The personality asserted for this player.
+;; The features stay on that Som-Personality frame.
+;; Replace the link with now-has.
+;; This filename avoids colliding with Som-Personality.km on Windows.
+
+(som-character-personality has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Personality))
+  (inverse (som-character-personality-of))
+  (original-slot (t))
+  (text-gloss ("the personality asserted for this player")))
+
+(som-character-personality-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("is the personality of")))

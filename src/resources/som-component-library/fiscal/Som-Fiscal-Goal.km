@@ -1,0 +1,18 @@
+;; Som-Fiscal-Goal.km
+;; The wealth constraints a purchase is judged against.
+;; An empty target leaves the worth constraint unused.
+;; An empty ceiling leaves the weight constraint unused.
+
+(Som-Fiscal-Goal has (superclasses (Thing)))
+
+(som-wealth-target has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the least silver value wealth may have after a purchase")))
+
+(som-weight-ceiling has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the greatest wealth weight a purchase may leave")))

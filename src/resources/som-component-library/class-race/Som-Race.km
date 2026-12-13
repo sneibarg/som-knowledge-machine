@@ -1,0 +1,13 @@
+;; Som-Race.km
+;; One race. The caller asserts both primary lists on this frame.
+;; som-class-primary is the class's primary stat.
+;; som-race-primary is the race's primary stats, in the caller's order.
+;; (:seq) means this race has no primary stat of its own.
+;; No rule derives either list from a table.
+
+(Som-Race has
+  (superclasses (Thing)))
+
+(som-race-name has (instance-of (Slot)) (cardinality (N-to-1)) (fluent-status (*Fluent)) (text-gloss ("human, elf, dwarf, or giant")))
+(som-class-primary has (instance-of (Slot)) (cardinality (N-to-1)) (fluent-status (*Fluent)) (text-gloss ("the class primary stat asserted on this race")))
+(som-race-primary has (instance-of (Slot)) (cardinality (N-to-1)) (fluent-status (*Fluent)) (text-gloss ("the race primary stats asserted on this race, in caller order")))
