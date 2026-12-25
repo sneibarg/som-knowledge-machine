@@ -23,4 +23,4 @@
   (instance-of (Slot))
   (cardinality (N-to-1))
   (fluent-status (*Fluent))
-  (text-gloss ("shopkeeper, healer, trainer, practicer, changer, pet, or charmed")))
+  (text-gloss ("shopkeeper, healer, trainer, practitioner, changer, pet, or charmed")))

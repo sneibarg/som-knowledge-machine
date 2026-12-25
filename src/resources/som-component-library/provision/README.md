@@ -80,7 +80,7 @@ The rules do not rank by price, distance, or recovery. They do not search a path
 
 The first read of a view keeps that answer. After `now-has` replaces an index, a container sequence, a keeper, or an NPC fact the keeper depends on, ask a new `Som-Provision-View`. The view already read keeps its previous sequences.
 
-A healer, a trainer, a practicer, a changer, a pet, a charmed creature, and a being whose consider mark is `mobile` do not keep a shop. The npc guide lists the consider lines. Healer spells and the money changer stay out of these supplies.
+A healer, a trainer, a practitioner, a changer, a pet, a charmed creature, and a being whose consider mark is `mobile` do not keep a shop. The npc guide lists the consider lines. Healer spells and the money changer stay out of these supplies.
 
 ## Verification
 

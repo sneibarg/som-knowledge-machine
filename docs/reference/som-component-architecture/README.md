@@ -30,7 +30,7 @@ Conclusion driven development builds an inference chain that automation can foll
 | `practice` | The facts a later practice conclusion will read. The train view reads learned abilities through `som-known-ability`. This folder still has no rule. | `Som-Learned-Ability.km`, `Som-Practice-State.km`, `Som-Gain-Offer.km`, `Som-Practice-Room.km`. See the [practice guide](../../../src/resources/som-component-library/practice/README.md). |
 | `personality` | How a connection is formed, how often a clan or guild role would be taken, and how a role is played. | `Som-Personality.km`, `som-player-personality.km`, `Som-Personality-View.km`, `Som-Social-Connection.km` |
 | `fiscal` | Which offered gemstones lower the weight of carried wealth. | `som-player-money.km`, `Som-Jewel-Shop.km`, `som-player-jeweler.km`, `Som-Gemstone.km`, `som-gem-shop.km`, `som-player-gem.km`, `Som-Fiscal-Goal.km`, `som-player-fiscal.km`, `Som-Floor.km`, `Som-Purse.km`, `Som-Fiscal-View.km` |
-| `class-race` | The class and the race. Both primary lists are asserted on the race. | `Som-Class.km`, `Som-Race.km`, `som-player-race.km`. See the [class and race guide](../../../src/resources/som-component-library/class-race/README.md). |
+| `class-race` | The class and the race. Both primary lists are asserted on the race. The service view names the class for pick-lock, heal, and buff. | `Som-Class.km`, `Som-Race.km`, `som-player-race.km`, `Som-Service-View.km`. See the [class and race guide](../../../src/resources/som-component-library/class-race/README.md). |
 | `train` | The order in which stats and skills are raised. Wisdom is first while it is short. | `Som-Stat.km`, `som-player-train.km`, `Som-Train-View.km`. See the [train guide](../../../src/resources/som-component-library/train/README.md). |
 | `npc` | Which considered beings cannot be attacked, and which consider says are mobiles. | `Som-Npc.km`, `som-player-npc.km`, `Som-Npc-View.km`. See the [npc guide](../../../src/resources/som-component-library/npc/README.md). |
 
@@ -83,7 +83,7 @@ and request. Projected equipment is never installed as actual equipment.
 
 The [provision contract](../../../src/resources/som-component-library/provision/README.md) stores known shops, foods, and drinks on the player's situation. `Som-Provision-View` answers which indexed foods an open shop sells, and which indexed drinks can be bought at an open shop or filled from a fountain into a container an open shop sells. An open shop has a room. A named keeper must be an indexed shopkeeper. Hunger and thirst stay with the caller. `(:seq)` means none of the indexed sources of that kind are complete. Incomplete records stay listed in `som-provision-needs-evidence`, and a complete source remains in its supply beside them. The level hunt, the route search, the aggression view, and the regear planner do not read these conclusions.
 
-The [npc guide](../../../src/resources/som-component-library/npc/README.md) stores considered beings on the player's situation. `som-unattackable` lists beings whose consider mark is `shopkeeper`, `mota`, `pet`, or `charmed`. `som-attackable` lists beings whose mark is a kill verdict. `mota` still needs a type of `healer`, `trainer`, `practicer`, or `changer`. A safe room and the consider trailer do not classify the being. The caller records the room with `som-safe-room`. The level directive does not read these conclusions.
+The [npc guide](../../../src/resources/som-component-library/npc/README.md) stores considered beings on the player's situation. `som-unattackable` lists beings whose consider mark is `shopkeeper`, `mota`, `pet`, or `charmed`. `som-attackable` lists beings whose mark is a kill verdict. `mota` still needs a type of `healer`, `trainer`, `practitioner`, or `changer`. A safe room and the consider trailer do not classify the being. The caller records the room with `som-safe-room`. The level directive does not read these conclusions.
 
 ## Personality
 
@@ -95,7 +95,7 @@ The [fiscal contract](../../../src/resources/som-component-library/fiscal/README
 
 ## Class and race
 
-The [class and race guide](../../../src/resources/som-component-library/class-race/README.md) stores a class frame and a race on the player's situation. `som-class-primary` is the one class prime the caller copies onto the race. `som-race-primary` is the race primes in caller order, or `(:seq)` when the race has none. Human is `(:seq)`. The train rules read `som-character-race`. They do not read `som-character-class`. No rule derives either list.
+The [class and race guide](../../../src/resources/som-component-library/class-race/README.md) stores a class frame and a race on the player's situation. `som-class-primary` is the one class prime the caller copies onto the race. `som-race-primary` is the race primes in caller order, or `(:seq)` when the race has none. Human is `(:seq)`. The train rules read `som-character-race`. They do not read `som-character-class`. No rule derives either list. `Som-Service-View` names the class for `pick-lock`, `heal`, and `buff`. `som-buff-name` narrows a buff to one spell.
 
 ## Train
 

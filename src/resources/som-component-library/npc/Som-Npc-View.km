@@ -115,7 +115,7 @@
                                    and
                                     ((not ((the som-npc-type of ?n) = trainer))
                                      and
-                                      ((not ((the som-npc-type of ?n) = practicer))
+                                      ((not ((the som-npc-type of ?n) = practitioner))
                                        and
                                         (not ((the som-npc-type of ?n) = changer)))))))
                               or

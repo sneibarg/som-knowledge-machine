@@ -1,12 +1,13 @@
 # Class and race
 
-This package stores the class and the race the caller has chosen. The primary stats of the class and of the race are both asserted on the race. No rule copies a primary from the class, and no rule derives either list from a table.
+This package stores the class and the race the caller has chosen, and the class names that supply a service. The primary stats of the class and of the race are both asserted on the race. No rule copies a primary from the class, and no rule derives either list from a table.
 
 | File | Responsibility |
 | --- | --- |
 | `Som-Class.km` | The class frame. It declares no slot. `som-class-name` stays on `Som-Practice-State`. |
 | `Som-Race.km` | The race name, the class primary, and the race primaries in caller order. |
 | `som-player-race.km` | `som-character-class` and `som-character-race`. The train rules read the race link. They do not read the class link. |
+| `Som-Service-View.km` | The class names that supply `pick-lock`, `heal`, or `buff`. |
 
 These contracts follow [Conclusion Driven Development](../../../../docs/reference/ConclusionDrivenDevelopment.md). The train view reads the race. This package does not order a stat.
 
@@ -51,3 +52,22 @@ Starting values in that same order are human 13, 13, 13, 13, 13, elf 12, 14, 13,
 A class frame whose name is warrior does not change the order when the race asserts intelligence. The train rules do not read `som-character-class` or `som-class-name`.
 
 Replace either link with `now-has`. All three race slots are fluent. Another player's situation does not see this race.
+
+## Services
+
+`Som-Service-View` answers `som-service-class` for the name on `som-service-name`. `pick-lock` is `thief`. `heal` is `cleric`. `buff` with no `som-buff-name` is `cleric`, then `mage`. A `som-buff-name` narrows that answer, and `som-buff-class` answers the same classes. The class that learns the buff at the lower level is first. Warrior supplies none of these. An unknown name is `(:seq)`. A missing name leaves the slot empty. Ask a new view after the name changes. The train rules still do not read the class link.
+
+| `som-buff-name` | Classes |
+| --- | --- |
+| `armor`, `detect-evil`, `detect-good`, `detect-hidden`, `protection-evil`, `protection-good`, `sanctuary` | `cleric`, then `mage` |
+| `detect-invis`, `detect-magic`, `fly`, `pass-door`, `shield`, `stone-skin` | `mage`, then `cleric` |
+| `bless`, `frenzy` | `cleric` |
+| `giant-strength`, `haste`, `infravision`, `invisibility`, `mass-invis` | `mage` |
+
+```lisp
+(in-situation *PlayerA
+  (*Lock has (instance-of (Som-Service-View))
+             (som-service-name (pick-lock))))
+```
+
+`(the som-service-class of *Lock)` is `(:seq thief)`.

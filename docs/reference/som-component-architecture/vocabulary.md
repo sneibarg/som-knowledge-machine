@@ -1,6 +1,6 @@
 # Vocabulary
 
-Forty-nine classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`. Thirty-two relations are `N-to-1` slots whose inverse is declared beside them. The slots this library declares are `*Fluent`. A conclusion is written in one `(every ... has ...)` so two files do not store two values on the same slot. Nine legacy classes remain declarations without behavior of their own; shared gear and alignment fields can support caller assessments and re-gearing. `Som-Alignment` still has no rule of its own. The alignment package reads the creation choice and the score frame. Personality conclusions are on `Som-Personality-View`. Fiscal conclusions are on `Som-Fiscal-View`. Train conclusions are on `Som-Train-View`. The train view reads `Som-Learned-Ability`. Npc conclusions are on `Som-Npc-View`. Safe-room conclusions are on `Som-Safe-Room-View`.
+Fifty classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`. Thirty-two relations are `N-to-1` slots whose inverse is declared beside them. The slots this library declares are `*Fluent`. A conclusion is written in one `(every ... has ...)` so two files do not store two values on the same slot. Nine legacy classes remain declarations without behavior of their own; shared gear and alignment fields can support caller assessments and re-gearing. `Som-Alignment` still has no rule of its own. The alignment package reads the creation choice and the score frame. Personality conclusions are on `Som-Personality-View`. Fiscal conclusions are on `Som-Fiscal-View`. Train conclusions are on `Som-Train-View`. The train view reads `Som-Learned-Ability`. Npc conclusions are on `Som-Npc-View`. Safe-room conclusions are on `Som-Safe-Room-View`. Service conclusions are on `Som-Service-View`.
 
 This note is the caller-facing list. Every declared frame, including the helper conclusions and every `*-rule` slot, is in [Objects](objects.md).
 
@@ -234,7 +234,7 @@ Hunger and thirst stay with the caller. The caller asserts known shops, foods, a
 
 The caller asserts `som-npc-name`, `som-consider-mark`, and, for the Mota line, `som-npc-type` on each `Som-Npc`. `som-known-npc` is the ordered sequence of those frames. Replace it with `now-has`.
 
-`som-consider-mark` is `shopkeeper`, `mota`, `pet`, `charmed`, `mobile`, `room`, or `refused`. `som-npc-type` is `shopkeeper`, `healer`, `trainer`, `practicer`, `changer`, `pet`, or `charmed`. `mota` is the consider sentence shared by a healer, a trainer, a practicer, and a changer.
+`som-consider-mark` is `shopkeeper`, `mota`, `pet`, `charmed`, `mobile`, `room`, or `refused`. `som-npc-type` is `shopkeeper`, `healer`, `trainer`, `practitioner`, `changer`, `pet`, or `charmed`. `mota` is the consider sentence shared by a healer, a trainer, a practitioner, and a changer.
 
 `Som-Npc-View` answers `som-unattackable`, `som-attackable`, and `som-npc-needs-evidence`. The [npc guide](../../../src/resources/som-component-library/npc/README.md) defines the contracts.
 
@@ -260,7 +260,7 @@ The caller asserts `som-gold` and `som-silver` on the player situation. One gold
 
 ## Class and race
 
-The caller asserts `som-race-name` (`human`, `elf`, `dwarf`, or `giant`), `som-class-primary`, and `som-race-primary` on one `Som-Race`. `som-race-primary` is one `:seq` in caller order. `(:seq)` means the race has no primary of its own. An unset slot is incomplete. `som-character-class` links the player to a `Som-Class`, which declares no slot. `som-character-race` links the player to the race. The train rules read the race link. They do not read the class link, and they do not read `som-class-name`. The [class and race guide](../../../src/resources/som-component-library/class-race/README.md) lists the primes the caller copies.
+The caller asserts `som-race-name` (`human`, `elf`, `dwarf`, or `giant`), `som-class-primary`, and `som-race-primary` on one `Som-Race`. `som-race-primary` is one `:seq` in caller order. `(:seq)` means the race has no primary of its own. An unset slot is incomplete. `som-character-class` links the player to a `Som-Class`, which declares no slot. `som-character-race` links the player to the race. The train rules read the race link. They do not read the class link, and they do not read `som-class-name`. `Som-Service-View` answers `som-service-class`: `pick-lock` is `thief`, `heal` is `cleric`, and `buff` is `cleric`, then `mage`. `som-buff-name` narrows a buff to the class that learns that spell first. The [class and race guide](../../../src/resources/som-component-library/class-race/README.md) lists the primes the caller copies.
 
 ## Train
 

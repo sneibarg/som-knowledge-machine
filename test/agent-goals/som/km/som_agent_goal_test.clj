@@ -188,7 +188,7 @@
            "Som-Jewel-Shop" "som-player-jeweler" "Som-Gemstone" "som-gem-shop"
            "som-player-gem" "Som-Fiscal-Goal" "som-player-fiscal" "Som-Floor"
            "Som-Purse" "Som-Fiscal-View" "som-player-money"
-           "Som-Class" "Som-Race" "som-player-race"
+           "Som-Class" "Som-Race" "som-player-race" "Som-Service-View"
            "Som-Stat" "som-player-train" "Som-Train-View"
            "Som-Npc" "som-player-npc" "Som-Npc-View"}
          (set (utils/elements (:value loaded)))))
@@ -267,7 +267,7 @@
   (let [files (->> (io/file agent-dir)
                    file-seq
                    (filter #(and (.isFile %) (str/ends-with? (.getName %) ".km"))))]
-    (is (= 82 (count files)))
+    (is (= 83 (count files)))
     (doseq [file files
             :let [text (slurp file)]]
       (is (not (str/includes? text "anonymous-instancep")) (.getName file))

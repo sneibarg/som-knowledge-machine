@@ -71,7 +71,7 @@
    (npc "*Quiet" "quiet" "refused" nil)
    (npc "*Blank" "" "shopkeeper" nil)
    (npc "*Trainer" "trainer" "mota" "trainer")
-   (npc "*Guild" "guild" "mota" "practicer")
+   (npc "*Guild" "guild" "mota" "practitioner")
    (npc "*Changer" "changer" "mota" "changer")
    (npc "*Unmarked" "unmarked" nil nil)
    (str "(*PlayerA has (som-known-npc ((:seq *Baker *Healer *Adept *Wrong *Clash"

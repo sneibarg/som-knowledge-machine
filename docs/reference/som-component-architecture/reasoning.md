@@ -230,7 +230,7 @@ and the separation of projections from observations.
 
 `(:seq)` means none of the indexed sources of that kind are complete, or that index is missing or empty. A missing shop index makes both supplies `(:seq)`. A complete source stays in its supply when another indexed record is incomplete. `som-provision-needs-evidence` appends the foods absent from the food supply, the drinks absent from the drink supply, and the indexed shops absent from `som-open-shop`. Membership against an empty supply uses the empty-sequence test first, so the rule does not walk `(:seq)`.
 
-The rules do not rank the sources and do not search a route. They do not emit `buy`, `fill`, or use. A healer, a trainer, a practicer, a changer, a pet, a charmed creature, and a kill verdict do not keep a shop. After an index, a container sequence, a keeper, or an NPC fact changes, the caller asks a new `Som-Provision-View`. The [provision guide](../../../src/resources/som-component-library/provision/README.md) has the assertion example and the acceptance cases.
+The rules do not rank the sources and do not search a route. They do not emit `buy`, `fill`, or use. A healer, a trainer, a practitioner, a changer, a pet, a charmed creature, and a kill verdict do not keep a shop. After an index, a container sequence, a keeper, or an NPC fact changes, the caller asks a new `Som-Provision-View`. The [provision guide](../../../src/resources/som-component-library/provision/README.md) has the assertion example and the acceptance cases.
 
 ## Alignment
 
@@ -276,7 +276,7 @@ The money changer was examined and left out. Its fee is a coin exchange, not a g
 
 ## Class and race
 
-`som-class-primary` and `som-race-primary` are caller facts on `Som-Race`. The class prime is not stored on `Som-Class` and is not read from `som-class-name`. `som-race-primary` `(:seq)` means the race has no primary of its own. An unset race-primary slot is incomplete. The game's class primes are mage intelligence, cleric wisdom, thief dexterity, and warrior strength. The game's race primes are human none, elf intelligence then dexterity, dwarf strength then wisdom then constitution, and giant strength then constitution. Those lists are what the caller asserts. No rule contains the table. The [class and race guide](../../../src/resources/som-component-library/class-race/README.md) has the assertion example.
+`som-class-primary` and `som-race-primary` are caller facts on `Som-Race`. The class prime is not stored on `Som-Class` and is not read from `som-class-name`. `som-race-primary` `(:seq)` means the race has no primary of its own. An unset race-primary slot is incomplete. The game's class primes are mage intelligence, cleric wisdom, thief dexterity, and warrior strength. The game's race primes are human none, elf intelligence then dexterity, dwarf strength then wisdom then constitution, and giant strength then constitution. Those lists are what the caller asserts. No rule contains the table. `Som-Service-View` names the class for a service: `pick-lock` is `thief`, `heal` is `cleric`, and `buff` is `cleric` then `mage`. `som-buff-name` names one lasting buff, and the class that learns it at the lower level is first. An unknown name is `(:seq)`. A missing name leaves the slot empty. Ask a new view after the name changes. The [class and race guide](../../../src/resources/som-component-library/class-race/README.md) has the assertion example.
 
 ## Train
 
@@ -292,7 +292,7 @@ Hit points and mana were examined and left out. They have no maximum. `gain conv
 
 `som-consider-mark` is the reason consider gave. `shopkeeper` is `The shopkeeper wouldn't like that.` `mota` is `I don't think Mota would approve.` `pet` is the cuddly refusal. `charmed` is `You don't own that monster.` `mobile` is one of the seven kill verdicts. `room` is `Not in this room.` `refused` is `Don't even think about it.` when no reason line was stored. Springs appends that trailer after every safety reason. The trailer is not a second mark.
 
-`som-unattackable` keeps a named being whose mark is `shopkeeper`, `mota`, `pet`, or `charmed`. A missing or clashing type stays in that sequence. `som-attackable` keeps a named being whose mark is `mobile`. `som-npc-needs-evidence` lists a missing name, a mark outside those seven, `room`, `refused`, a `mota` mark without `healer`, `trainer`, `practicer`, or `changer`, and a mark paired with a different type.
+`som-unattackable` keeps a named being whose mark is `shopkeeper`, `mota`, `pet`, or `charmed`. A missing or clashing type stays in that sequence. `som-attackable` keeps a named being whose mark is `mobile`. `som-npc-needs-evidence` lists a missing name, a mark outside those seven, `room`, `refused`, a `mota` mark without `healer`, `trainer`, `practitioner`, or `changer`, and a mark paired with a different type.
 
 The four services behind `mota` share one sentence because `is_safe` tests `ACT_TRAIN`, `ACT_PRACTICE`, `ACT_IS_HEALER`, and `ACT_IS_CHANGER` with one reply. A shop is tested first, so a keeper who also heals considers as a shopkeeper. The special functions in ROM's `spec_table` were examined and left on the mobile. A kill verdict is their consider result unless a shop or one of those four bits is also set.
 

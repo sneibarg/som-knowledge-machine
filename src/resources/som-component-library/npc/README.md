@@ -13,7 +13,7 @@ Load the complete `src/resources/som-component-library` with `(load-lib)`. The f
 | Mark | Server reason | What the caller may store as `som-npc-type` |
 | --- | --- | --- |
 | `shopkeeper` | `The shopkeeper wouldn't like that.` | `shopkeeper`, or leave the type unset. A shop is tested before the act bits, so a keeper who also heals still considers as a shopkeeper. |
-| `mota` | `I don't think Mota would approve.` | One of `healer`, `trainer`, `practicer`, or `changer`. The sentence is the same for `ACT_IS_HEALER`, `ACT_TRAIN`, `ACT_PRACTICE`, and `ACT_IS_CHANGER`. |
+| `mota` | `I don't think Mota would approve.` | One of `healer`, `trainer`, `practitioner`, or `changer`. The sentence is the same for `ACT_IS_HEALER`, `ACT_TRAIN`, `ACT_PRACTICE`, and `ACT_IS_CHANGER`. |
 | `pet` | Springs: `But they look so cute and cuddly...` ROM names the victim in that sentence. | `pet`, or leave the type unset. |
 | `charmed` | `You don't own that monster.` | `charmed`, or leave the type unset. |
 | `mobile` | One of the seven kill verdicts. | Leave the type unset. A service type on this mark is stale. |
@@ -49,7 +49,7 @@ Replace the index with `now-has`. A second `has` keeps the first sequence.
   (*PlayerA has (som-known-npc ((:seq *Baker *Healer *Goblin)))))
 ```
 
-`som-npc-name` is one string. `""` is not a name. `som-consider-mark` is one of the seven symbols in the table. `som-npc-type` is `shopkeeper`, `healer`, `trainer`, `practicer`, `changer`, `pet`, or `charmed`.
+`som-npc-name` is one string. `""` is not a name. `som-consider-mark` is one of the seven symbols in the table. `som-npc-type` is `shopkeeper`, `healer`, `trainer`, `practitioner`, `changer`, `pet`, or `charmed`.
 
 ## Ask from an NPC view
 
@@ -71,7 +71,7 @@ These contracts follow [Conclusion Driven Development](../../../../docs/referenc
 | --- | --- | --- |
 | `som-unattackable` | Which indexed beings have a name and a mark of `shopkeeper`, `mota`, `pet`, or `charmed`? | Caller order. A missing or clashing type stays in this sequence. `(:seq)` means none, or the index is missing or empty. |
 | `som-attackable` | Which indexed beings have a name and the mark `mobile`? | Caller order. A stale type stays in this sequence and is also listed as evidence. `(:seq)` means none, or the index is missing or empty. |
-| `som-npc-needs-evidence` | Which indexed beings lack a name, use a mark outside the seven, use `room` or `refused`, use `mota` without `healer`, `trainer`, `practicer`, or `changer`, or pair a named mark with a different type? | Caller order. A being in `som-unattackable` or `som-attackable` can also be listed here. `(:seq)` means every indexed record is settled, or the index is missing or empty. |
+| `som-npc-needs-evidence` | Which indexed beings lack a name, use a mark outside the seven, use `room` or `refused`, use `mota` without `healer`, `trainer`, `practitioner`, or `changer`, or pair a named mark with a different type? | Caller order. A being in `som-unattackable` or `som-attackable` can also be listed here. `(:seq)` means every indexed record is settled, or the index is missing or empty. |
 
 `som-unattackable` is the set that must not be attacked. The level directive, the aggression view, and the mobile choice do not read it. The caller keeps those beings off `som-known-mobile` and off `som-reading`. A kill verdict stays on `Som-Mobile-Reading` as the outlook. This package stores the mark `mobile` and does not copy the outlook.
 
@@ -79,7 +79,7 @@ The first read of a view keeps that answer. After `now-has` replaces an index, a
 
 ## Shops
 
-A provision shop may name `som-shop-keeper`. When that slot is unset, a room is enough for the shop to stay open. When it is set, the keeper is an indexed `Som-Npc` with a name, the mark `shopkeeper`, and a type of `shopkeeper` or unset. A healer, a trainer, a practicer, a changer, a pet, a charmed creature, or a mobile mark leaves the shop out of `som-open-shop`. Food and drink from that shop leave the supplies, and the shop is listed in `som-provision-needs-evidence`.
+A provision shop may name `som-shop-keeper`. When that slot is unset, a room is enough for the shop to stay open. When it is set, the keeper is an indexed `Som-Npc` with a name, the mark `shopkeeper`, and a type of `shopkeeper` or unset. A healer, a trainer, a practitioner, a changer, a pet, a charmed creature, or a mobile mark leaves the shop out of `som-open-shop`. Food and drink from that shop leave the supplies, and the shop is listed in `som-provision-needs-evidence`.
 
 The [provision guide](../provision/README.md) holds the food and drink contracts. Healer spells and the money changer stay out of those supplies. The fiscal package already leaves the changer and healer payment out of gemstone purchases.
 

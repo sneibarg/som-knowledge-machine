@@ -261,7 +261,7 @@
                    (filter #(and (.isFile %)
                                  (str/ends-with? (.getName %) ".km")
                                  (contains? #{"class-race" "train"} (.getName (.getParentFile %))))))]
-    (is (= 6 (count files)))
+    (is (= 7 (count files)))
     (doseq [file files
             :let [text (slurp file)]]
       (is (not (str/includes? text "anonymous-instancep")) (.getName file))

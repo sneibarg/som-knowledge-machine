@@ -123,7 +123,7 @@ A second `Som-Agentic-Player` repeats this sheet for another knower. Tests such 
 | `fiscal` | This character's coins, jewelers, and gemstones. |
 | `class-race` | This character's class and race, both attached to the situation. |
 | `train` | The order in which this character's stats and skills are raised. |
-| `npc` | Considered beings. Marks are `shopkeeper`, `mota`, `pet`, `charmed`, `mobile`, `room`, and `refused`. Types are `shopkeeper`, `healer`, `trainer`, `practicer`, `changer`, `pet`, and `charmed`. The view does not read `som-player`. |
+| `npc` | Considered beings. Marks are `shopkeeper`, `mota`, `pet`, `charmed`, `mobile`, `room`, and `refused`. Types are `shopkeeper`, `healer`, `trainer`, `practitioner`, `changer`, `pet`, and `charmed`. The view does not read `som-player`. |
 
 ## What is missing
 

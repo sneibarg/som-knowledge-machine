@@ -2,7 +2,7 @@
 
 Every frame the Springs of MUD component library declares. The directory is `src/resources/som-component-library`. The files are grouped by inference chain. Those folders are listed in [the architecture note](README.md). How to load it and how to ask one question are in the [library README](../../../src/resources/som-component-library/README.md). Pace, the notch, and the hunt are also summarized in [Reasoning](reasoning.md). This note names each frame, who writes it, and what a read returns.
 
-The library declares 50 classes and 559 slots. Nine legacy classes remain declarations without behavior of their own. Gear pieces and goals now support the re-gearing query. Food and drink sources are a separate provision query. Alignment exclusion is a separate query. Personality conclusions are a separate query. Fiscal conclusions are a separate query. Train conclusions are a separate query. Npc conclusions are a separate query. Safe-room conclusions are a separate query. `Som-Alignment` remains a declaration. `Som-Social-Connection` remains a declaration. The train view reads `Som-Learned-Ability`.
+The library declares 51 classes and 565 slots. Nine legacy classes remain declarations without behavior of their own. Gear pieces and goals now support the re-gearing query. Food and drink sources are a separate provision query. Alignment exclusion is a separate query. Personality conclusions are a separate query. Fiscal conclusions are a separate query. Train conclusions are a separate query. Npc conclusions are a separate query. Safe-room conclusions are a separate query. Service conclusions are a separate query. `Som-Alignment` remains a declaration. `Som-Social-Connection` remains a declaration. The train view reads `Som-Learned-Ability`.
 
 `Thing`, `Slot`, `N-to-1`, `*Fluent`, `Situation`, and `text-gen` are built in. They are named here only where a class rule stores a value on `text-gen`.
 
@@ -45,6 +45,7 @@ One query is one score, one death, or one view. The caller asserts the goal, the
 | `Som-Gear-Goal` | `Som-Gear-Goal.km` | Skeleton. One replace or enchant goal. |
 | `Som-Learned-Ability` | `Som-Learned-Ability.km` | One skill or spell from the practice listing. The practice package declares no rule. The train view reads it. |
 | `Som-Class` | `Som-Class.km` | The class frame. It declares no slot. The class primary is asserted on the race. |
+| `Som-Service-View` | `Som-Service-View.km` | The class names that supply pick-lock, heal, or buff. |
 | `Som-Race` | `Som-Race.km` | The race name, the class primary, and the race primaries in caller order. |
 | `Som-Stat` | `Som-Stat.km` | One attribute: name, current value, and the maximum the caller asserts. |
 | `Som-Train-View` | `Som-Train-View.km` | The stat order, the skill order, and the evidence those orders still need. |
@@ -780,7 +781,7 @@ Contracts and verification are in the [fiscal guide](../../../src/resources/som-
 
 ## Class and race additions
 
-`Som-Class` and `Som-Race` subclass `Thing`. `Som-Class` declares no slot. `som-class-name` stays on `Som-Practice-State` and is not redeclared. The new relations are `som-character-class` / `som-character-class-of` (range `Som-Class`, held by the player's situation) and `som-character-race` / `som-character-race-of` (range `Som-Race`, held by the player's situation). Forward relations are N-to-1, original slots, with domain Thing. Inverses declare instance-of, cardinality, fluent-status, and text-gloss. Every added slot is fluent. The train rules read `som-character-race`. They do not read `som-character-class`.
+`Som-Class` and `Som-Race` subclass `Thing`. `Som-Class` declares no slot. `som-class-name` stays on `Som-Practice-State` and is not redeclared. The new relations are `som-character-class` / `som-character-class-of` (range `Som-Class`, held by the player's situation) and `som-character-race` / `som-character-race-of` (range `Som-Race`, held by the player's situation). Forward relations are N-to-1, original slots, with domain Thing. Inverses declare instance-of, cardinality, fluent-status, and text-gloss. Every added slot is fluent. The train rules read `som-character-race`. They do not read `som-character-class`. `Som-Service-View` answers the class names for `pick-lock`, `heal`, and `buff`.
 
 | Slot | File | Gloss |
 | --- | --- | --- |
@@ -791,6 +792,12 @@ Contracts and verification are in the [fiscal guide](../../../src/resources/som-
 | `som-character-class-of` | `som-player-race.km` | is the class of. |
 | `som-character-race` | `som-player-race.km` | the race asserted for this player. |
 | `som-character-race-of` | `som-player-race.km` | is the race of. |
+| `som-service-name` | `Som-Service-View.km` | pick-lock, heal, or buff. |
+| `som-service-class` | `Som-Service-View.km` | class names that supply the asked service. |
+| `som-service-class-rule` | `Som-Service-View.km` | the rule for som-service-class. |
+| `som-buff-name` | `Som-Service-View.km` | the lasting buff asked for. |
+| `som-buff-class` | `Som-Service-View.km` | class names that supply the asked buff. |
+| `som-buff-class-rule` | `Som-Service-View.km` | the rule for som-buff-class. |
 
 Contracts are in the [class and race guide](../../../src/resources/som-component-library/class-race/README.md).
 
@@ -830,7 +837,7 @@ Contracts and verification are in the [train guide](../../../src/resources/som-c
 | --- | --- | --- |
 | `som-npc-name` | `Som-Npc.km` | the name of this being. |
 | `som-consider-mark` | `Som-Npc.km` | shopkeeper, mota, pet, charmed, mobile, room, or refused. |
-| `som-npc-type` | `Som-Npc.km` | shopkeeper, healer, trainer, practicer, changer, pet, or charmed. |
+| `som-npc-type` | `Som-Npc.km` | shopkeeper, healer, trainer, practitioner, changer, pet, or charmed. |
 | `som-known-npc` | `som-player-npc.km` | includes the being this player has considered. |
 | `som-known-npc-of` | `som-player-npc.km` | is a being considered by. |
 | `som-unattackable` | `Som-Npc-View.km` | named beings whose consider mark withholds an attack. |

@@ -1,0 +1,129 @@
+;; Som-Service-View.km
+;; Which class names supply the asked service.
+;; pick-lock is thief. heal is cleric.
+;; buff with no buff name is cleric, then mage.
+;; som-buff-name names one lasting buff. The class that learns it at the
+;; lower level is first. bless and frenzy are cleric. giant-strength, haste,
+;; infravision, invisibility, and mass-invis are mage.
+;; Warrior supplies none of these. An unknown name is (:seq).
+;; A missing name leaves the slot empty.
+
+(Som-Service-View has (superclasses (Thing)))
+
+(som-service-name has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("pick-lock, heal, or buff")))
+
+(som-service-class has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("class names that supply the asked service")))
+(som-service-class-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-service-class")))
+
+(som-buff-name has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the lasting buff asked for")))
+
+(som-buff-class has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("class names that supply the asked buff")))
+(som-buff-class-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-buff-class")))
+
+(every Som-Service-View has
+  (som-service-class ((the som-service-class-rule of Self)))
+
+  (som-service-class-rule
+    ((if (has-value (the som-service-name of Self))
+         then (if ((the som-service-name of Self) = pick-lock)
+                  then (:seq thief)
+                  else (if ((the som-service-name of Self) = heal)
+                           then (:seq cleric)
+                           else (if ((the som-service-name of Self) = buff)
+                                    then (if (has-value (the som-buff-name of Self))
+                                             then (the som-buff-class-rule of Self)
+                                             else (:seq cleric mage))
+                                    else (:seq))))
+         else nil)))
+
+  (som-buff-class ((the som-buff-class-rule of Self)))
+
+  (som-buff-class-rule
+    ((if (has-value (the som-buff-name of Self))
+           then
+        (if ((the som-buff-name of Self) = armor)
+            then (:seq cleric mage)
+            else
+         (if ((the som-buff-name of Self) = bless)
+             then (:seq cleric)
+             else
+          (if ((the som-buff-name of Self) = detect-evil)
+              then (:seq cleric mage)
+              else
+           (if ((the som-buff-name of Self) = detect-good)
+               then (:seq cleric mage)
+               else
+            (if ((the som-buff-name of Self) = detect-hidden)
+                then (:seq cleric mage)
+                else
+             (if ((the som-buff-name of Self) = detect-invis)
+                 then (:seq mage cleric)
+                 else
+              (if ((the som-buff-name of Self) = detect-magic)
+                  then (:seq mage cleric)
+                  else
+               (if ((the som-buff-name of Self) = fly)
+                   then (:seq mage cleric)
+                   else
+                (if ((the som-buff-name of Self) = frenzy)
+                    then (:seq cleric)
+                    else
+                 (if ((the som-buff-name of Self) = giant-strength)
+                     then (:seq mage)
+                     else
+                  (if ((the som-buff-name of Self) = haste)
+                      then (:seq mage)
+                      else
+                   (if ((the som-buff-name of Self) = infravision)
+                       then (:seq mage)
+                       else
+                    (if ((the som-buff-name of Self) = invisibility)
+                        then (:seq mage)
+                        else
+                     (if ((the som-buff-name of Self) = mass-invis)
+                         then (:seq mage)
+                         else
+                      (if ((the som-buff-name of Self) = pass-door)
+                          then (:seq mage cleric)
+                          else
+                       (if ((the som-buff-name of Self) = protection-evil)
+                           then (:seq cleric mage)
+                           else
+                        (if ((the som-buff-name of Self) = protection-good)
+                            then (:seq cleric mage)
+                            else
+                         (if ((the som-buff-name of Self) = sanctuary)
+                             then (:seq cleric mage)
+                             else
+                          (if ((the som-buff-name of Self) = shield)
+                              then (:seq mage cleric)
+                              else
+                           (if ((the som-buff-name of Self) = stone-skin)
+                               then (:seq mage cleric)
+                               else
+                            (:seq)))))))))))))))))))))
+           else nil))))
