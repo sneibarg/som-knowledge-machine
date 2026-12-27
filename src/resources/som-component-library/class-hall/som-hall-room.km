@@ -1,0 +1,10 @@
+;; Resolve a guild room identity to its explored-room frame.
+
+(som-hall-room has
+  (instance-of (Slot)) (cardinality (N-to-1)) (fluent-status (*Fluent))
+  (domain (Thing)) (range (Som-Explored-Room)) (inverse (som-hall-room-of))
+  (original-slot (t)) (text-gloss ("the room identified by this hall membership")))
+
+(som-hall-room-of has
+  (instance-of (Slot)) (cardinality (N-to-1)) (fluent-status (*Fluent))
+  (text-gloss ("the inverse of som-hall-room")))

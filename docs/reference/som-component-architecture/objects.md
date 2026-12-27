@@ -2,7 +2,7 @@
 
 Every frame the Springs of MUD component library declares. The directory is `src/resources/som-component-library`. The files are grouped by inference chain. Those folders are listed in [the architecture note](README.md). How to load it and how to ask one question are in the [library README](../../../src/resources/som-component-library/README.md). Pace, the notch, and the hunt are also summarized in [Reasoning](reasoning.md). This note names each frame, who writes it, and what a read returns.
 
-The library declares 51 classes and 565 slots. Nine legacy classes remain declarations without behavior of their own. Gear pieces and goals now support the re-gearing query. Food and drink sources are a separate provision query. Alignment exclusion is a separate query. Personality conclusions are a separate query. Fiscal conclusions are a separate query. Train conclusions are a separate query. Npc conclusions are a separate query. Safe-room conclusions are a separate query. Service conclusions are a separate query. `Som-Alignment` remains a declaration. `Som-Social-Connection` remains a declaration. The train view reads `Som-Learned-Ability`.
+The library declares 59 classes and 640 slots. Nine legacy classes remain declarations without behavior of their own. Gear pieces and goals now support the re-gearing query. Food and drink sources are a separate provision query. Alignment exclusion is a separate query. Personality conclusions are a separate query. Fiscal conclusions are a separate query. Train conclusions are a separate query. Npc conclusions are a separate query. Safe-room conclusions are a separate query. Service conclusions are a separate query. Trade conclusions are a separate query. Social conclusions are a separate query. `Som-Alignment` remains a declaration. `Som-Social-Connection` remains a declaration. The train view reads `Som-Learned-Ability`.
 
 `Thing`, `Slot`, `N-to-1`, `*Fluent`, `Situation`, and `text-gen` are built in. They are named here only where a class rule stores a value on `text-gen`.
 
@@ -48,7 +48,7 @@ One query is one score, one death, or one view. The caller asserts the goal, the
 | `Som-Service-View` | `Som-Service-View.km` | The class names that supply pick-lock, heal, or buff. |
 | `Som-Race` | `Som-Race.km` | The race name, the class primary, and the race primaries in caller order. |
 | `Som-Stat` | `Som-Stat.km` | One attribute: name, current value, and the maximum the caller asserts. |
-| `Som-Train-View` | `Som-Train-View.km` | The stat order, the skill order, and the evidence those orders still need. |
+| `Som-Train-View` | `Som-Train-View.km` | The stat order, the skill order, the help line, and what to train and practice now. |
 | `Som-Practice-State` | `Som-Practice-State.km` | Skeleton. Class, trains, and the stale flags. |
 | `Som-Gain-Offer` | `Som-Gain-Offer.km` | Skeleton. One `gain list` row. |
 | `Som-Practice-Room` | `Som-Practice-Room.km` | Skeleton. Whether one room accepted practice or gain. |
@@ -826,6 +826,14 @@ Contracts are in the [class and race guide](../../../src/resources/som-component
 | `som-train-order-rule` | `Som-Train-View.km` | the rule for som-train-order. |
 | `som-train-needs-evidence` | `Som-Train-View.km` | the stat gap followed by the skill gap. |
 | `som-train-needs-evidence-rule` | `Som-Train-View.km` | the rule for som-train-needs-evidence. |
+| `som-train-first-gap` | `Som-Train-View.km` | a missing constitution frame once the other stats are complete. |
+| `som-train-first-gap-rule` | `Som-Train-View.km` | the rule for som-train-first-gap. |
+| `som-train-first` | `Som-Train-View.km` | wisdom then constitution while each is short of 18 and of its maximum. |
+| `som-train-first-rule` | `Som-Train-View.km` | the rule for som-train-first. |
+| `som-train-choice` | `Som-Train-View.km` | the stats to raise now, the help line before any other stat. |
+| `som-train-choice-rule` | `Som-Train-View.km` | the rule for som-train-choice. |
+| `som-practice-choice` | `Som-Train-View.km` | abilities to raise once wisdom and constitution have reached the help line. |
+| `som-practice-choice-rule` | `Som-Train-View.km` | the rule for som-practice-choice. |
 
 Contracts and verification are in the [train guide](../../../src/resources/som-component-library/train/README.md).
 
@@ -848,3 +856,89 @@ Contracts and verification are in the [train guide](../../../src/resources/som-c
 | `som-npc-needs-evidence-rule` | `Som-Npc-View.km` | the rule for som-npc-needs-evidence. |
 
 Contracts and verification are in the [npc guide](../../../src/resources/som-component-library/npc/README.md).
+
+## Class hall objects
+
+The `class-hall` folder adds `Som-Class-Hall` and `Som-Class-Hall-View` as
+Thing subclasses. The fluent N-to-1 relations have domain Thing:
+
+| Relation | Inverse | Range | Declared in |
+| --- | --- | --- | --- |
+| `som-known-hall` | `som-known-hall-of` | `Som-Class-Hall` | `som-player-hall.km` |
+| `som-hall-room` | `som-hall-room-of` | `Som-Explored-Room` | `som-hall-room.km` |
+
+Input slots are `som-hall-class` in `Som-Class-Hall.km` and
+`som-hall-search-from` in `Som-Class-Hall-View.km`. That view owns the following
+conclusion slots and their identically named `-rule` slots:
+
+- `som-hall-player-class` / `som-hall-player-class-rule`.
+- `som-class-hall` / `som-class-hall-rule`.
+- `som-hall-needs-evidence` / `som-hall-needs-evidence-rule`.
+- `som-hall-excluded-room` / `som-hall-excluded-room-rule`.
+- `som-hall-reachable` / `som-hall-reachable-rule`.
+- `som-hall-target` / `som-hall-target-rule`.
+- `som-hall-destination` / `som-hall-destination-rule`.
+- `som-hall-route` / `som-hall-route-rule`.
+- `som-hall-next-exit` / `som-hall-next-exit-rule`.
+- `som-hall-search-status` / `som-hall-search-status-rule`.
+
+`som-route-excluded-room` is an optional fluent N-to-1 slot on `Som-Route`.
+It contains a room sequence; recursive requests inherit the same exclusions.
+
+## Trade shops
+
+`Som-Trade-Shop`, `Som-Shop-Offer`, and `Som-Shop-View` subclass `Thing`. The new relations are `som-known-trade` / `som-known-trade-of` (range `Som-Trade-Shop`), `som-known-offer` / `som-known-offer-of` (range `Som-Shop-Offer`), and `som-offer-shop` / `som-offer-shop-of` (range `Som-Trade-Shop`). The shop reuses `som-shop-name`, `som-shop-room`, and `som-shop-keeper`. Every added slot is fluent. None uses `dont-cache-values`.
+
+| Slot | File | Gloss |
+| --- | --- | --- |
+| `som-shop-trade` | `Som-Trade-Shop.km` | magic, weapon, armor, boat, pet, or general, one sequence. |
+| `som-known-trade` | `som-player-trade.km` | includes the trade shop known to this player. |
+| `som-known-trade-of` | `som-player-trade.km` | is a trade shop known to. |
+| `som-offer-name` | `Som-Shop-Offer.km` | the listed name of this good. |
+| `som-offer-level` | `Som-Shop-Offer.km` | the listed level of this good. |
+| `som-offer-price` | `Som-Shop-Offer.km` | the listed price in silver. |
+| `som-offer-count` | `Som-Shop-Offer.km` | the listed count, or unlimited when the line shows none. |
+| `som-offer-shop` | `Som-Shop-Offer.km` | the trade shop that sells this good. |
+| `som-offer-shop-of` | `Som-Shop-Offer.km` | sells this listed good. |
+| `som-known-offer` | `som-player-offer.km` | includes the listed good known to this player. |
+| `som-known-offer-of` | `som-player-offer.km` | is a listed good known to. |
+| `som-sought-name` | `Som-Shop-View.km` | the listed name to find. |
+| `som-sought-shop` | `Som-Shop-View.km` | the one shop to search, when the caller names one. |
+| `som-sought-trade` | `Som-Shop-View.km` | magic, weapon, armor, boat, pet, or general. |
+| `som-open-trade` | `Som-Shop-View.km` | indexed trade shops with a room whose keeper, when named, is a shopkeeper. |
+| `som-open-trade-rule` | `Som-Shop-View.km` | the rule for som-open-trade. |
+| `som-priced-offer` | `Som-Shop-View.km` | listed lines with a price, a count, and an open shop. |
+| `som-priced-offer-rule` | `Som-Shop-View.km` | the rule for som-priced-offer. |
+| `som-item-offer` | `Som-Shop-View.km` | listed lines of the sought name, at the sought shop when one is named. |
+| `som-item-offer-rule` | `Som-Shop-View.km` | the rule for som-item-offer. |
+| `som-item-shop` | `Som-Shop-View.km` | open shops that sell the sought name. |
+| `som-item-shop-rule` | `Som-Shop-View.km` | the rule for som-item-shop. |
+| `som-shops-of-trade` | `Som-Shop-View.km` | open shops whose trade sequence names the sought trade. |
+| `som-shops-of-trade-rule` | `Som-Shop-View.km` | the rule for som-shops-of-trade. |
+| `som-trade-gap` | `Som-Shop-View.km` | incomplete offers, shops that are not open, and open shops with no trade. |
+| `som-trade-gap-rule` | `Som-Shop-View.km` | the rule for som-trade-gap. |
+
+Contracts are in the [trade guide](../../../src/resources/som-component-library/trade/README.md).
+
+## Other players
+
+`Som-Other-Player`, `Som-Murder-Attempt`, and `Som-Social-View` subclass `Thing`. The relations are `som-known-player` / `som-known-player-of` (range `Som-Other-Player`) and `som-player-attempt` / `som-player-attempt-of` (range `Som-Murder-Attempt`). `som-social-room` and `som-entered-player` are inputs and declare no inverse. Every added slot is fluent. None uses `dont-cache-values`.
+
+| Slot | File | Gloss |
+| --- | --- | --- |
+| `som-other-name` | `Som-Other-Player.km` | the name of this other player. |
+| `som-hostile-count` | `Som-Other-Player.km` | how many dated murder attempts are recorded for this attacker. |
+| `som-trust-mark` | `Som-Other-Player.km` | trusted, uncertain, or untrustworthy. |
+| `som-attempt-at` | `Som-Murder-Attempt.km` | the date-time of this murder attempt. |
+| `som-player-attempt` | `som-player-attempt.km` | includes this player's murder attempts in occurrence order. |
+| `som-player-attempt-of` | `som-player-attempt.km` | is a murder attempt of. |
+| `som-known-player` | `som-known-player.km` | includes the other player known to this player. |
+| `som-known-player-of` | `som-known-player.km` | is an other player known to. |
+| `som-social-room` | `Som-Social-View.km` | the explored room that was entered. |
+| `som-entered-player` | `Som-Social-View.km` | the other player who entered that room. |
+| `som-room-stance` | `Som-Social-View.km` | leave, attack, or stand, or (:seq) when no stance is required. |
+| `som-room-stance-rule` | `Som-Social-View.km` | the rule for som-room-stance. |
+| `som-social-gap` | `Som-Social-View.km` | players missing trust facts, and an explored room whose safety is unset. |
+| `som-social-gap-rule` | `Som-Social-View.km` | the rule for som-social-gap. |
+
+Contracts are in the [social guide](../../../src/resources/som-component-library/social/README.md).

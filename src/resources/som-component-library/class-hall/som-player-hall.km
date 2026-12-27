@@ -1,0 +1,10 @@
+;; Player-owned hall evidence. Replace with now-has and ask a new view.
+
+(som-known-hall has
+  (instance-of (Slot)) (cardinality (N-to-1)) (fluent-status (*Fluent))
+  (domain (Thing)) (range (Som-Class-Hall)) (inverse (som-known-hall-of))
+  (original-slot (t)) (text-gloss ("known class hall memberships in caller order")))
+
+(som-known-hall-of has
+  (instance-of (Slot)) (cardinality (N-to-1)) (fluent-status (*Fluent))
+  (text-gloss ("the inverse of som-known-hall")))

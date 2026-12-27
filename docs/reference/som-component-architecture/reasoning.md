@@ -232,6 +232,16 @@ and the separation of projections from observations.
 
 The rules do not rank the sources and do not search a route. They do not emit `buy`, `fill`, or use. A healer, a trainer, a practitioner, a changer, a pet, a charmed creature, and a kill verdict do not keep a shop. After an index, a container sequence, a keeper, or an NPC fact changes, the caller asks a new `Som-Provision-View`. The [provision guide](../../../src/resources/som-component-library/provision/README.md) has the assertion example and the acceptance cases.
 
+## Listed goods
+
+`Som-Shop-View` reads `som-known-trade` and `som-known-offer`. `som-item-offer` keeps the priced lines whose name equals `som-sought-name`, and whose shop equals `som-sought-shop` when that slot is set. `som-item-shop` keeps the open shops that sell that name. `som-shops-of-trade` keeps the open shops whose `som-shop-trade` contains `som-sought-trade`. `(:seq)` means none. Empty means the question is incomplete, the sought name is `""`, or the named shop is not indexed. A list page asserts pet and leaves the other trades for the caller. The rules do not emit `list` or `buy`. After an index, an offer, a trade, a room, or a keeper changes, the caller asks a new `Som-Shop-View`. The [trade guide](../../../src/resources/som-component-library/trade/README.md) has the contracts.
+
+## Other players
+
+`Som-Social-View` reads `som-known-player`, `som-explored-room`, `som-hostile-count`, `som-trust-mark`, and `som-safe-room`. It does not read the attempt frames. `som-hostile-count` is the number of `Som-Murder-Attempt` frames on `som-player-attempt`. `som-attempt-at` is the date-time of that occurrence. The caller posts one inference case per attempt. The social guide describes that request. `som-room-stance` is `stand` when the count is 1, `attack` when it is 2, and `leave` when it is 3 or more. That answer requires a known unsafe room, an indexed player, a nonempty name, a nonnegative count, and the mark `untrustworthy`. A known safe room is `(:seq)`. `trusted` or `uncertain` in an unsafe room is `(:seq)`. `untrustworthy` with a count below 1 is empty. Unknown safety is empty. A missing fact is empty.
+
+`som-social-gap` lists, in index order, an indexed player missing a name, a nonnegative count, or a mark, and an indexed player marked `untrustworthy` with a count below 1. It then lists the asked room when that room is explored and `som-safe-room` is unset. `(:seq)` means both indexes are present and nothing is missing. A missing index is empty. The rules do not emit `leave`, `attack`, or `stand`. Path rules do not read the mark. After an index, a count, a mark, or a room flag changes, the caller asks a new `Som-Social-View`. The [social guide](../../../src/resources/som-component-library/social/README.md) has the contracts.
+
 ## Alignment
 
 `Som-Alignment-View` reads `som-alignment-choice` on the current player. When that slot is empty it reads `som-alignment-side` of `som-score-alignment`. The confirmed gear state's `som-alignment-side` is not read. Empty means `som-excluded-mobile` and `som-excluded-area` are `(:seq)`, `som-aligned-area` is `som-fitting-area`, and the mobile and gear selections are unchanged.
@@ -284,6 +294,8 @@ Wisdom is the first stat while `som-stat-current` is less than `som-stat-maximum
 
 `som-skill-order` keeps indexed abilities whose `som-ability-done` is `f` and whose `som-group-only` is `f`, in caller order. The percent is not a sort key. `som-train-order` appends the stat order and then the skill order. A skill is not placed ahead of a stat that is still short.
 
+`som-train-first` keeps wisdom, then constitution, while the current value is below 18 and below the maximum. Eighteen is the line named by the train help. A maximum below 18 ends that stat once the current value reaches it. `som-train-choice` is that sequence while it names a stat, and `som-stat-order` once the sequence is empty. `som-practice-choice` is empty while the sequence names a stat, and `som-skill-order` once the sequence is empty. The practice help names intelligence as the amount learned per session and does not give it a number, so intelligence stays in the later stat order. `som-train-first-gap` is `(:seq constitution)` when the other stat evidence is complete and constitution is not exactly one known stat.
+
 `som-stat-order` is empty when `som-stat-gap` is not `(:seq)`. `som-skill-order` is empty when `som-skill-gap` is not `(:seq)`. `som-train-order` is empty unless both orders have a value, including `(:seq)`. An incomplete skill does not hide a complete stat order. A missing race link makes the stat gap `(:seq race)` and leaves a complete skill order in place. The combined order waits.
 
 Hit points and mana were examined and left out. They have no maximum. `gain convert`, `gain points`, and buying a skill with trains were examined and left out. The racial maximum table and the class-primary bonus are not encoded. The caller asserts `som-stat-maximum`. After a stat, a primary, an index, or an ability changes, the caller asks a new `Som-Train-View`. The view already read keeps its previous answer. The [train guide](../../../src/resources/som-component-library/train/README.md) has the assertion example and the acceptance cases.
@@ -297,3 +309,20 @@ Hit points and mana were examined and left out. They have no maximum. `gain conv
 The four services behind `mota` share one sentence because `is_safe` tests `ACT_TRAIN`, `ACT_PRACTICE`, `ACT_IS_HEALER`, and `ACT_IS_CHANGER` with one reply. A shop is tested first, so a keeper who also heals considers as a shopkeeper. The special functions in ROM's `spec_table` were examined and left on the mobile. A kill verdict is their consider result unless a shop or one of those four bits is also set.
 
 `(:seq)` means none, or the index is missing or empty. The level directive, the aggression view, and the mobile choice do not read these sequences. The caller keeps an unattackable being off `som-known-mobile` and off `som-reading`. After an index, a mark, or a type changes, the caller asks a new `Som-Npc-View`. The view already read keeps its previous answer. The [npc guide](../../../src/resources/som-component-library/npc/README.md) has the assertion example and the acceptance cases.
+
+## Finding a class hall
+
+`Som-Class-Hall-View` reads the current player's linked class name and hall
+membership index. `som-class-hall` keeps matching memberships with a room.
+`som-hall-needs-evidence` keeps incomplete records. `som-hall-excluded-room`
+collects rooms with foreign or unresolved indexed memberships. A shared
+own/foreign room remains excluded, matching ROM's any-other-class rejection.
+
+`som-hall-reachable` requires indexed explored endpoints and a `Som-Route`
+that avoids those rooms at every entry. `som-hall-target` prefers a hall at the
+observed origin, then caller order. Destination, route, and next exit follow
+that selection. Status distinguishes missing prerequisites from at-hall,
+route-known, no-known-hall, and no-known-route. These are conclusions over the
+supplied evidence, not a guarantee of current movement success. A fresh view
+and root route follow changed evidence; the [hall guide](../../../src/resources/som-component-library/class-hall/README.md)
+contains the full contract and example.

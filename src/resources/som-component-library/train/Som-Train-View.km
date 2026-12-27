@@ -10,8 +10,17 @@
 ;; A stat at its maximum is left out. Skills follow the stats that are
 ;; still short. A skill stays in the caller's ability order when its done
 ;; mark is f and its group-only mark is f.
-;; The caller asserts each maximum. Hit points, mana, and buying a skill
-;; with trains were examined and left out.
+;; The help for train says to raise wisdom and constitution both to 18
+;; before any other stat and before a practice session. som-train-first
+;; is those two stats while each current value is below 18 and below the
+;; maximum the caller asserts. A stat already at 18, or already at a
+;; lower maximum, is left out. som-train-choice is that sequence while
+;; it names a stat, and otherwise the stat order. som-practice-choice is
+;; empty while that sequence names a stat, and otherwise the skill order.
+;; The practice help names intelligence as the amount learned per session
+;; and does not give it a number, so intelligence stays in the later
+;; stat order. Hit points, mana, and buying a skill with trains were
+;; examined and left out.
 ;; After a stat, a primary, or an ability changes, ask a new view.
 
 (Som-Train-View has (superclasses (Thing)))
@@ -82,6 +91,50 @@
   (fluent-status (*Fluent))
   (text-gloss ("the rule for som-train-needs-evidence")))
 
+(som-train-first-gap has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("a missing constitution frame once the other stats are complete")))
+(som-train-first-gap-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-train-first-gap")))
+
+(som-train-first has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("wisdom then constitution while each is short of 18 and of its maximum")))
+(som-train-first-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-train-first")))
+
+(som-train-choice has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the stats to raise now, the help line before any other stat")))
+(som-train-choice-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-train-choice")))
+
+(som-practice-choice has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("abilities to raise once wisdom and constitution have reached the help line")))
+(som-practice-choice-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-practice-choice")))
+
 (every Som-Train-View has
   (som-stat-gap ((the som-stat-gap-rule of Self)))
   (som-skill-gap ((the som-skill-gap-rule of Self)))
@@ -89,6 +142,10 @@
   (som-skill-order ((the som-skill-order-rule of Self)))
   (som-train-order ((the som-train-order-rule of Self)))
   (som-train-needs-evidence ((the som-train-needs-evidence-rule of Self)))
+  (som-train-first-gap ((the som-train-first-gap-rule of Self)))
+  (som-train-first ((the som-train-first-rule of Self)))
+  (som-train-choice ((the som-train-choice-rule of Self)))
+  (som-practice-choice ((the som-practice-choice-rule of Self)))
 
   (som-stat-gap-rule
     ((if (has-value (the som-character-race of (curr-situation)))
@@ -301,4 +358,56 @@
           and
           (has-value (the som-skill-gap of Self)))
          then ((the som-stat-gap of Self) append (the som-skill-gap of Self))
+         else nil)))
+
+  (som-train-first-gap-rule
+    ((if ((the som-stat-gap of Self) = (:seq))
+         then (if ((the seq-length of
+                    (forall-seq ?s in (the som-known-stat of (curr-situation))
+                                where ((the som-stat-name of ?s) = constitution)
+                                ?s))
+                   = 1)
+                  then (:seq)
+                  else (:seq constitution))
+         else nil)))
+
+  (som-train-first-rule
+    ((if ((the som-train-first-gap of Self) = (:seq))
+         then ((?stats == (the som-known-stat of (curr-situation)))
+               and
+               ((?wis == (the1 of
+                          (forall-seq ?s in ?stats
+                                      where ((the som-stat-name of ?s) = wisdom)
+                                      ?s)))
+                and
+                ((?con == (the1 of
+                           (forall-seq ?s in ?stats
+                                       where ((the som-stat-name of ?s) = constitution)
+                                       ?s)))
+                 and
+                 ((if (((the som-stat-current of ?wis) < 18)
+                       and
+                       ((the som-stat-current of ?wis) < (the som-stat-maximum of ?wis)))
+                      then (:seq ?wis)
+                      else (:seq))
+                  append
+                  (if (((the som-stat-current of ?con) < 18)
+                       and
+                       ((the som-stat-current of ?con) < (the som-stat-maximum of ?con)))
+                      then (:seq ?con)
+                      else (:seq))))))
+         else nil)))
+
+  (som-train-choice-rule
+    ((if (has-value (the som-train-first of Self))
+         then (if ((the som-train-first of Self) = (:seq))
+                  then (the som-stat-order of Self)
+                  else (the som-train-first of Self))
+         else nil)))
+
+  (som-practice-choice-rule
+    ((if (has-value (the som-train-first of Self))
+         then (if ((the som-train-first of Self) = (:seq))
+                  then (the som-skill-order of Self)
+                  else (:seq))
          else nil))))

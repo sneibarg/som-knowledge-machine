@@ -1,0 +1,284 @@
+;; Som-Shop-View.km
+;; Which listed good a named shop sells, and which shops share a trade.
+;; The caller asserts the trade index, the offer index, and the question.
+;; som-sought-name is the listed short description.
+;; som-sought-shop, when set, is the one shop to search.
+;; som-sought-trade is magic, weapon, armor, boat, pet, or general.
+;; som-open-trade is an indexed shop with a room. A named keeper is an
+;; indexed shopkeeper whose type is shopkeeper or unset.
+;; som-priced-offer is a listed line with a name, a level of at least 0,
+;; a price above 0, a count above 0 or unlimited, and an open shop.
+;; som-item-offer keeps those lines whose name is som-sought-name.
+;; som-item-shop keeps the open shops of those lines, in shop index order.
+;; (:seq) means none. Nil means the question or an index is incomplete.
+;; An unknown trade symbol is (:seq). A missing trade symbol is nil.
+;; som-trade-gap lists incomplete offers, then shops that are not open,
+;; then open shops whose trade is still unset.
+;; After an index, a price, a trade, or a keeper changes, ask a new view.
+
+(Som-Shop-View has (superclasses (Thing)))
+
+(som-sought-name has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the listed name to find")))
+
+(som-sought-shop has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the one shop to search, when the caller names one")))
+
+(som-sought-trade has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("magic, weapon, armor, boat, pet, or general")))
+
+(som-open-trade has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("indexed trade shops with a room whose keeper, when named, is a shopkeeper")))
+(som-open-trade-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-open-trade")))
+
+(som-priced-offer has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("listed lines with a price, a count, and an open shop")))
+(som-priced-offer-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-priced-offer")))
+
+(som-item-offer has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("listed lines of the sought name, at the sought shop when one is named")))
+(som-item-offer-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-item-offer")))
+
+(som-item-shop has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("open shops that sell the sought name")))
+(som-item-shop-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-item-shop")))
+
+(som-shops-of-trade has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("open shops whose trade sequence names the sought trade")))
+(som-shops-of-trade-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-shops-of-trade")))
+
+(som-trade-gap has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("incomplete offers, shops that are not open, and open shops with no trade")))
+(som-trade-gap-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-trade-gap")))
+
+(every Som-Shop-View has
+  (som-open-trade ((the som-open-trade-rule of Self)))
+  (som-priced-offer ((the som-priced-offer-rule of Self)))
+  (som-item-offer ((the som-item-offer-rule of Self)))
+  (som-item-shop ((the som-item-shop-rule of Self)))
+  (som-shops-of-trade ((the som-shops-of-trade-rule of Self)))
+  (som-trade-gap ((the som-trade-gap-rule of Self)))
+
+  (som-open-trade-rule
+    ((if ((has-value (the som-known-trade of (curr-situation)))
+          and
+           (not ((the som-known-trade of (curr-situation)) = (:seq))))
+         then (forall-seq ?s in (the som-known-trade of (curr-situation))
+                where ((has-value (the som-shop-room of ?s))
+                       and
+                        ((not (has-value (the som-shop-keeper of ?s)))
+                         or
+                          ((has-value (the som-npc-name of (the som-shop-keeper of ?s)))
+                           and
+                            ((not ((the som-npc-name of (the som-shop-keeper of ?s)) = ""))
+                             and
+                              (((the som-consider-mark of (the som-shop-keeper of ?s)) = shopkeeper)
+                               and
+                                (((not (has-value (the som-npc-type of (the som-shop-keeper of ?s))))
+                                  or
+                                   ((the som-npc-type of (the som-shop-keeper of ?s)) = shopkeeper))
+                                 and
+                                  ((has-value (the som-known-npc of (curr-situation)))
+                                   and
+                                    ((not ((the som-known-npc of (curr-situation)) = (:seq)))
+                                     and
+                                      ((the seq-length of
+                                        (forall-seq ?k in (the som-known-npc of (curr-situation))
+                                          where (?k = (the som-shop-keeper of ?s))
+                                          ?k)) > 0)))))))))
+                ?s)
+         else (:seq))))
+
+  (som-priced-offer-rule
+    ((if ((has-value (the som-known-offer of (curr-situation)))
+          and
+           (has-value (the som-known-trade of (curr-situation)))
+          and
+           (has-value (the som-open-trade of Self)))
+         then (if (((the som-known-offer of (curr-situation)) = (:seq))
+                   or
+                    ((the som-open-trade of Self) = (:seq)))
+                  then (:seq)
+                  else (forall-seq ?o in (the som-known-offer of (curr-situation))
+                         where ((has-value (the som-offer-name of ?o))
+                                and
+                                 ((not ((the som-offer-name of ?o) = ""))
+                                  and
+                                   ((has-value (the som-offer-level of ?o))
+                                    and
+                                     ((not ((the som-offer-level of ?o) < 0))
+                                      and
+                                       ((has-value (the som-offer-price of ?o))
+                                        and
+                                         (((the som-offer-price of ?o) > 0)
+                                          and
+                                           ((has-value (the som-offer-count of ?o))
+                                            and
+                                             ((((the som-offer-count of ?o) = unlimited)
+                                               or
+                                                ((the som-offer-count of ?o) > 0))
+                                              and
+                                               ((has-value (the som-offer-shop of ?o))
+                                                and
+                                                 ((the seq-length of
+                                                   (forall-seq ?s in (the som-open-trade of Self)
+                                                     where (?s = (the som-offer-shop of ?o))
+                                                     ?s)) > 0))))))))))
+                         ?o))
+         else nil)))
+
+  (som-item-offer-rule
+    ((if ((has-value (the som-sought-name of Self))
+          and
+           ((not ((the som-sought-name of Self) = ""))
+            and
+             ((has-value (the som-priced-offer of Self))
+              and
+               (has-value (the som-known-trade of (curr-situation))))))
+         then (if ((has-value (the som-sought-shop of Self))
+                   and
+                    ((the seq-length of
+                      (forall-seq ?s in (the som-known-trade of (curr-situation))
+                        where (?s = (the som-sought-shop of Self))
+                        ?s)) = 0))
+                  then nil
+                  else (forall-seq ?o in (the som-priced-offer of Self)
+                         where (((the som-offer-name of ?o) = (the som-sought-name of Self))
+                                and
+                                 ((not (has-value (the som-sought-shop of Self)))
+                                  or
+                                   ((the som-offer-shop of ?o) = (the som-sought-shop of Self))))
+                         ?o))
+         else nil)))
+
+  (som-item-shop-rule
+    ((if (has-value (the som-item-offer of Self))
+         then (if (((the som-item-offer of Self) = (:seq))
+                   or
+                    ((the som-open-trade of Self) = (:seq)))
+                  then (:seq)
+                  else (forall-seq ?s in (the som-open-trade of Self)
+                         where ((the seq-length of
+                                  (forall-seq ?o in (the som-item-offer of Self)
+                                    where ((the som-offer-shop of ?o) = ?s)
+                                    ?o)) > 0)
+                         ?s))
+         else nil)))
+
+  (som-shops-of-trade-rule
+    ((if (has-value (the som-sought-trade of Self))
+         then (if (((((((the som-sought-trade of Self) = magic)
+                     or
+                      ((the som-sought-trade of Self) = weapon))
+                    or
+                     ((the som-sought-trade of Self) = armor))
+                   or
+                    ((the som-sought-trade of Self) = boat))
+                  or
+                   ((the som-sought-trade of Self) = pet))
+                 or
+                  ((the som-sought-trade of Self) = general))
+                  then (if (has-value (the som-open-trade of Self))
+                           then (forall-seq ?s in (the som-open-trade of Self)
+                                  where ((has-value (the som-shop-trade of ?s))
+                                         and
+                                          ((not ((the som-shop-trade of ?s) = (:seq)))
+                                           and
+                                            ((the seq-length of
+                                              (forall-seq ?k in (the som-shop-trade of ?s)
+                                                where (?k = (the som-sought-trade of Self))
+                                                ?k)) > 0)))
+                                  ?s)
+                           else nil)
+                  else (:seq))
+         else nil)))
+
+  (som-trade-gap-rule
+    ((((if ((has-value (the som-known-offer of (curr-situation)))
+            and
+             (has-value (the som-priced-offer of Self))
+            and
+             (not ((the som-known-offer of (curr-situation)) = (:seq))))
+           then (forall-seq ?o in (the som-known-offer of (curr-situation))
+                  where (((the som-priced-offer of Self) = (:seq))
+                         or
+                          ((the seq-length of
+                            (forall-seq ?m in (the som-priced-offer of Self)
+                              where (?m = ?o)
+                              ?m)) = 0))
+                  ?o)
+           else (:seq))
+      append
+      (if ((has-value (the som-known-trade of (curr-situation)))
+           and
+            (has-value (the som-open-trade of Self))
+           and
+            (not ((the som-known-trade of (curr-situation)) = (:seq))))
+          then (forall-seq ?s in (the som-known-trade of (curr-situation))
+                 where (((the som-open-trade of Self) = (:seq))
+                        or
+                         ((the seq-length of
+                           (forall-seq ?m in (the som-open-trade of Self)
+                             where (?m = ?s)
+                             ?m)) = 0))
+                 ?s)
+          else (:seq)))
+     append
+     (if ((has-value (the som-open-trade of Self))
+          and
+           (not ((the som-open-trade of Self) = (:seq))))
+         then (forall-seq ?s in (the som-open-trade of Self)
+                where (not (has-value (the som-shop-trade of ?s)))
+                ?s)
+         else (:seq))))))

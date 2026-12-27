@@ -1,0 +1,28 @@
+;; Som-Other-Player.km
+;; One other player character asserted in this agent's situation.
+;; som-hostile-count is how many dated murder attempts are recorded
+;; for this player. Each attempt is a Som-Murder-Attempt on
+;; som-player-attempt, and som-attempt-at is when that page was observed.
+;; som-trust-mark is the symbol the caller copies from Bayesian inference.
+;; Unset means inference has not answered. The probability table remains
+;; with the caller. This frame does not store a distribution.
+
+(Som-Other-Player has (superclasses (Thing)))
+
+(som-other-name has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the name of this other player")))
+
+(som-hostile-count has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("how many dated murder attempts are recorded for this attacker")))
+
+(som-trust-mark has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("trusted, uncertain, or untrustworthy")))

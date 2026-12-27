@@ -1,0 +1,325 @@
+;; Hall identity, class eligibility, and a conditional known route are distinct.
+;; The caller supplies evidence, not hidden knowledge from the world database.
+;; ROM rejects any foreign membership even if this class also lists the room.
+;; Unresolved memberships are excluded conservatively, not called forbidden.
+;; Ask a new view after class, hall evidence, or the explored graph changes.
+(Som-Class-Hall-View has (superclasses (Thing)))
+
+(som-hall-search-from has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the observed explored room this hall search starts from")))
+
+(som-hall-player-class has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the class named by the current player class link")))
+
+(som-hall-player-class-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-hall-player-class")))
+
+(som-class-hall has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("known own-class hall memberships with an identified room")))
+
+(som-class-hall-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-class-hall")))
+
+(som-hall-needs-evidence has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("indexed memberships missing a class name or room identity")))
+
+(som-hall-needs-evidence-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-hall-needs-evidence")))
+
+(som-hall-excluded-room has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("rooms whose indexed hall membership is foreign or unresolved")))
+
+(som-hall-excluded-room-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-hall-excluded-room")))
+
+(som-hall-reachable has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("own halls connected by a known route avoiding excluded rooms")))
+
+(som-hall-reachable-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-hall-reachable")))
+
+(som-hall-target has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("a current-room hall first, otherwise the first reachable hall")))
+
+(som-hall-target-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-hall-target")))
+
+(som-hall-destination has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the explored room of the selected class hall")))
+
+(som-hall-destination-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-hall-destination")))
+
+(som-hall-route has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the conditional route to the selected class hall")))
+
+(som-hall-route-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-hall-route")))
+
+(som-hall-next-exit has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the first route exit, absent when already at the selected hall")))
+
+(som-hall-next-exit-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-hall-next-exit")))
+
+(som-hall-search-status has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("what the hall search establishes or still needs")))
+
+(som-hall-search-status-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-hall-search-status")))
+
+(every Som-Class-Hall-View has
+  (som-hall-player-class ((the som-hall-player-class-rule of Self)))
+  (som-class-hall ((the som-class-hall-rule of Self)))
+  (som-hall-needs-evidence ((the som-hall-needs-evidence-rule of Self)))
+  (som-hall-excluded-room ((the som-hall-excluded-room-rule of Self)))
+  (som-hall-reachable ((the som-hall-reachable-rule of Self)))
+  (som-hall-target ((the som-hall-target-rule of Self)))
+  (som-hall-destination ((the som-hall-destination-rule of Self)))
+  (som-hall-route ((the som-hall-route-rule of Self)))
+  (som-hall-next-exit ((the som-hall-next-exit-rule of Self)))
+  (som-hall-search-status ((the som-hall-search-status-rule of Self)))
+  (som-hall-player-class-rule
+    ((if ((has-value (the som-character-class of (curr-situation)))
+          and
+          (has-value (the som-class-name of (the som-character-class of (curr-situation))))
+          and
+          (not ((the som-class-name of (the som-character-class of (curr-situation))) = "")))
+         then (the som-class-name of (the som-character-class of (curr-situation)))
+         else nil)))
+  (som-class-hall-rule
+    ((if ((has-value (the som-hall-player-class of Self))
+          and
+          (not ((the som-hall-player-class of Self) = "")))
+         then (if ((has-value (the som-known-hall of (curr-situation)))
+                   and
+                   (not ((the som-known-hall of (curr-situation)) = (:seq))))
+                  then (forall-seq ?hall in (the som-known-hall of (curr-situation))
+                           where (((has-value (the som-hall-class of ?hall))
+                                   and
+                                   (not ((the som-hall-class of ?hall) = "")))
+                                  and
+                                  ((the som-hall-class of ?hall) = (the som-hall-player-class of Self))
+                                  and
+                                  (has-value (the som-hall-room of ?hall)))
+                           ?hall)
+                  else (:seq))
+         else nil)))
+  (som-hall-needs-evidence-rule
+    ((if ((has-value (the som-known-hall of (curr-situation)))
+          and
+          (not ((the som-known-hall of (curr-situation)) = (:seq))))
+         then (forall-seq ?hall in (the som-known-hall of (curr-situation))
+                  where ((not
+                           ((has-value (the som-hall-class of ?hall))
+                            and
+                            (not ((the som-hall-class of ?hall) = ""))))
+                         or
+                         (not (has-value (the som-hall-room of ?hall))))
+                  ?hall)
+         else (:seq))))
+  (som-hall-excluded-room-rule
+    ((if ((has-value (the som-hall-player-class of Self))
+          and
+          (not ((the som-hall-player-class of Self) = "")))
+         then (if ((has-value (the som-known-hall of (curr-situation)))
+                   and
+                   (not ((the som-known-hall of (curr-situation)) = (:seq))))
+                  then (forall-seq ?hall in (the som-known-hall of (curr-situation))
+                           where ((has-value (the som-hall-room of ?hall))
+                                  and
+                                  ((not
+                                     ((has-value (the som-hall-class of ?hall))
+                                      and
+                                      (not ((the som-hall-class of ?hall) = ""))))
+                                   or
+                                   ((the som-hall-class of ?hall) /= (the som-hall-player-class of Self))))
+                           (the som-hall-room of ?hall))
+                  else (:seq))
+         else nil)))
+  (som-hall-reachable-rule
+    ((if (((has-value (the som-hall-player-class of Self))
+           and
+           (not ((the som-hall-player-class of Self) = "")))
+          and
+          (has-value (the som-hall-search-from of Self))
+          and
+          ((has-value (the som-explored-room of (curr-situation)))
+           and
+           (not ((the som-explored-room of (curr-situation)) = (:seq))))
+          and
+          ((the seq-length of
+             (forall-seq ?room in (the som-explored-room of (curr-situation))
+                 where (?room = (the som-hall-search-from of Self))
+                 ?room))
+            >
+            0))
+         then (if ((has-value (the som-class-hall of Self))
+                   and
+                   (not ((the som-class-hall of Self) = (:seq))))
+                  then (forall-seq ?hall in (the som-class-hall of Self)
+                           where (((the seq-length of
+                                     (forall-seq ?room in (the som-explored-room of (curr-situation))
+                                         where (?room = (the som-hall-room of ?hall))
+                                         ?room))
+                                    >
+                                    0)
+                                  and
+                                  (not
+                                    ((the seq-length of
+                                       (forall-seq ?room in (the som-hall-excluded-room of Self)
+                                           where (?room = (the som-hall-room of ?hall))
+                                           ?room))
+                                      >
+                                      0))
+                                  and
+                                  (has-value
+                                    (the som-route-exits of
+                                      (a Som-Route with
+                                        (som-route-from ((the som-hall-search-from of Self)))
+                                        (som-route-to ((the som-hall-room of ?hall)))
+                                        (som-route-excluded-room ((the som-hall-excluded-room of Self)))))))
+                           ?hall)
+                  else (:seq))
+         else nil)))
+  (som-hall-target-rule
+    ((if ((has-value (the som-hall-reachable of Self))
+          and
+          (not ((the som-hall-reachable of Self) = (:seq))))
+         then (if ((has-value
+                     (forall-seq ?hall in (the som-hall-reachable of Self)
+                         where ((the som-hall-room of ?hall) = (the som-hall-search-from of Self))
+                         ?hall))
+                   and
+                   (not
+                     ((forall-seq ?hall in (the som-hall-reachable of Self)
+                          where ((the som-hall-room of ?hall) = (the som-hall-search-from of Self))
+                          ?hall)
+                       =
+                       (:seq))))
+                  then (the1
+                         of
+                         (forall-seq ?hall in (the som-hall-reachable of Self)
+                             where ((the som-hall-room of ?hall) = (the som-hall-search-from of Self))
+                             ?hall))
+                  else (the1 of (the som-hall-reachable of Self)))
+         else nil)))
+  (som-hall-destination-rule
+    ((if (has-value (the som-hall-target of Self))
+         then (the som-hall-room of (the som-hall-target of Self))
+         else nil)))
+  (som-hall-route-rule
+    ((if (has-value (the som-hall-destination of Self))
+         then (the som-route-exits of
+                (a Som-Route with
+                  (som-route-from ((the som-hall-search-from of Self)))
+                  (som-route-to ((the som-hall-destination of Self)))
+                  (som-route-excluded-room ((the som-hall-excluded-room of Self)))))
+         else nil)))
+  (som-hall-next-exit-rule
+    ((if ((has-value (the som-hall-route of Self)) and (not ((the som-hall-route of Self) = (:seq))))
+         then (the1 of (the som-hall-route of Self))
+         else nil)))
+  (som-hall-search-status-rule
+    ((if (not
+           ((has-value (the som-hall-player-class of Self))
+            and
+            (not ((the som-hall-player-class of Self) = ""))))
+         then needs-class
+         else (if (not (has-value (the som-known-hall of (curr-situation))))
+                  then needs-hall-index
+                  else (if (not
+                             ((has-value (the som-class-hall of Self))
+                              and
+                              (not ((the som-class-hall of Self) = (:seq)))))
+                           then (if ((has-value (the som-hall-needs-evidence of Self))
+                                     and
+                                     (not ((the som-hall-needs-evidence of Self) = (:seq))))
+                                    then needs-hall-evidence
+                                    else no-known-hall)
+                           else (if (not (has-value (the som-hall-search-from of Self)))
+                                    then needs-origin
+                                    else (if (not
+                                               (((has-value (the som-explored-room of (curr-situation)))
+                                                 and
+                                                 (not
+                                                   ((the som-explored-room of (curr-situation)) = (:seq))))
+                                                and
+                                                ((the seq-length of
+                                                   (forall-seq ?room in (the som-explored-room of
+                                                                          (curr-situation))
+                                                       where (?room = (the som-hall-search-from of Self))
+                                                       ?room))
+                                                  >
+                                                  0)))
+                                             then unknown-origin
+                                             else (if (has-value (the som-hall-target of Self))
+                                                      then (if ((the som-hall-destination of Self)
+                                                                 =
+                                                                 (the som-hall-search-from of Self))
+                                                               then at-hall
+                                                               else route-known)
+                                                      else no-known-route)))))))))

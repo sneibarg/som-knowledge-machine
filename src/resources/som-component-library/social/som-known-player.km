@@ -1,0 +1,19 @@
+;; som-known-player.km
+;; One sequence of other players on the player situation, in caller order.
+;; This filename avoids colliding with Som-Other-Player.km on Windows.
+
+(som-known-player has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Other-Player))
+  (inverse (som-known-player-of))
+  (original-slot (t))
+  (text-gloss ("includes the other player known to this player")))
+
+(som-known-player-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("is an other player known to")))

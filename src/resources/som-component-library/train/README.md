@@ -7,6 +7,9 @@ This package orders the stats and skills still to raise. Wisdom is the first sta
 | Which stats are still short, wisdom first? | `som-stat-order` | Wisdom when it is short, then the class primary, then the race primaries, then the other short stats. |
 | Which skills are still to practice? | `som-skill-order` | Learned abilities whose done mark is `f` and whose group-only mark is `f`, in caller order. |
 | What is raised next, stats then skills? | `som-train-order` | The stat order followed by the skill order. |
+| Which stats does the help raise first? | `som-train-first` | Wisdom, then constitution, while each is below 18 and below its maximum. |
+| What is trained now? | `som-train-choice` | The help line while it names a stat, otherwise the stat order. |
+| What is practiced now? | `som-practice-choice` | Empty while the help line names a stat, otherwise the skill order. |
 | What is still missing? | `som-train-needs-evidence` | The stat gap followed by the skill gap. |
 
 `som-stat-gap` and `som-skill-gap` are the two halves of that evidence list. A side whose gap is `(:seq)` has an order, including an empty order. A side whose gap is anything else has an empty order. The combined order waits until both sides have an order. An incomplete skill does not hide a complete stat order, and an incomplete stat does not hide a complete skill order.
@@ -97,6 +100,18 @@ The class frame is not read. A frame named warrior whose race asserts intelligen
 Skills follow every stat that is still short. The two spends stay on their own slots: trains raise stats, and practices raise skills. The combined order does not place a skill ahead of a short stat.
 
 When every stat is at its maximum and every indexed ability is done or group-only, all three orders and the evidence list are `(:seq)`.
+
+## The help line
+
+The train help says to raise wisdom and constitution both to 18 before any other stat and before a practice session. Wisdom comes first in that pair because it grants more practice sessions at the next level. Constitution is second because it grants more hit points. The practice help says the same thing about wisdom, and it says a higher intelligence learns more at each session. It does not name a number for intelligence, so intelligence stays in the later stat order.
+
+`som-train-first` keeps wisdom, then constitution, while that stat's current value is below 18 and below its maximum. A current value of 18 or more drops out even when the maximum is higher. A maximum below 18 drops out once the current value reaches that maximum, because the stat cannot be raised to 18. `(:seq)` means both have reached that line. Nil means the stat evidence is incomplete, or constitution is not exactly one known stat.
+
+`som-train-first-gap` is `(:seq)` when the stat gap is `(:seq)` and exactly one known stat is named constitution. It is `(:seq constitution)` when the stat gap is `(:seq)` and that frame is missing. It is empty when the stat gap is not `(:seq)`.
+
+`som-train-choice` is `som-train-first` while that sequence names a stat. Once the line is `(:seq)`, the choice is `som-stat-order`, which may still name wisdom or constitution when the maximum is above 18. `som-practice-choice` is `(:seq)` while the line names a stat, including when the skill list is still incomplete. Once the line is `(:seq)`, the practice choice is `som-skill-order`. An empty practice choice then means nothing remains to practice. Nil means the skill list is incomplete.
+
+The catalog slots stay as they are. `som-train-order` still places every short stat ahead of every unfinished skill. A caller that wants the next session reads `som-train-choice` and `som-practice-choice`.
 
 ## Gaps
 

@@ -203,3 +203,19 @@ The [gear contracts](../../src/resources/som-component-library/gear/README.md)
 describe bounded search and evidence assumptions. Prompt and HTTP use the same
 existing evaluate entry point; interpreter and adapter implementations are
 unchanged.
+
+## Class hall components
+
+`src/resources/som-component-library/class-hall` adds player-situation guild-room
+membership evidence and `Som-Class-Hall-View` conclusions for finding a class
+hall. It reuses `som-character-class`, explored room identities, and `Som-Route`.
+An optional `som-route-excluded-room` sequence constrains entry throughout a
+route request, including recursive children. Hall searches exclude known foreign
+and unresolved memberships; current-room candidates precede other reachable
+halls, which keep caller order. A new view/root follows class, map, or membership
+changes. The [contract](../../src/resources/som-component-library/class-hall/README.md)
+separates known membership and conditional paths from live arrival and services.
+No interpreter, adapter API, or state representation changes. The shared loader
+and evaluator make the conclusions available through prompt, HTTP, and packaged
+libraries. The [ROM24 review](../reports/rom24-class-guild-halls.md) records the
+entry rule and the two class-data snapshots.

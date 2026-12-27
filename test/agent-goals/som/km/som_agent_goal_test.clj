@@ -190,7 +190,10 @@
            "Som-Purse" "Som-Fiscal-View" "som-player-money"
            "Som-Class" "Som-Race" "som-player-race" "Som-Service-View"
            "Som-Stat" "som-player-train" "Som-Train-View"
-           "Som-Npc" "som-player-npc" "Som-Npc-View"}
+           "Som-Npc" "som-player-npc" "Som-Npc-View"
+           "Som-Trade-Shop" "som-player-trade" "Som-Shop-Offer" "som-player-offer" "Som-Shop-View"
+           "Som-Other-Player" "som-known-player" "Som-Murder-Attempt" "som-player-attempt" "Som-Social-View"
+           "Som-Class-Hall" "som-hall-room" "som-player-hall" "Som-Class-Hall-View"}
          (set (utils/elements (:value loaded)))))
   (value-is (on loaded "(the superclasses of Som-Agentic-Player)") "(Situation)")
   (value-is (on loaded "(the superclasses of Som-Level-Goal)") "(Thing)")
@@ -267,7 +270,7 @@
   (let [files (->> (io/file agent-dir)
                    file-seq
                    (filter #(and (.isFile %) (str/ends-with? (.getName %) ".km"))))]
-    (is (= 83 (count files)))
+    (is (= 97 (count files)))
     (doseq [file files
             :let [text (slurp file)]]
       (is (not (str/includes? text "anonymous-instancep")) (.getName file))

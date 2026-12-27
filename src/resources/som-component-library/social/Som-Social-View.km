@@ -1,0 +1,149 @@
+;; Som-Social-View.km
+;; Whether to leave, attack, or stand when an untrustworthy player
+;; enters a room the caller knows is not safe.
+;; The caller asserts the player index, the room index, the count,
+;; the trust mark, and the two inputs on this view.
+;; som-safe-room t is known safe and answers (:seq).
+;; f is known unsafe. Empty safety answers nil.
+;; trusted or uncertain in an unsafe room answers (:seq).
+;; untrustworthy answers stand below 2, attack below 3, and leave after that.
+;; untrustworthy below 1 answers nil.
+;; som-social-gap lists an indexed player missing a name, a nonnegative
+;; count, or a mark, a player marked untrustworthy below 1, and the asked
+;; room when it is explored and its safety is unset.
+;; (:seq) means nothing is missing. A missing index answers nil.
+;; After an index, a count, a mark, or a flag changes, ask a new view.
+;; The rules do not emit leave, attack, or stand.
+
+(Som-Social-View has (superclasses (Thing)))
+
+(som-social-room has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the explored room that was entered")))
+
+(som-entered-player has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the other player who entered that room")))
+
+(som-room-stance has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("leave, attack, or stand, or (:seq) when no stance is required")))
+(som-room-stance-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-room-stance")))
+
+(som-social-gap has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("players missing trust facts, and an explored room whose safety is unset")))
+(som-social-gap-rule has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the rule for som-social-gap")))
+
+(every Som-Social-View has
+  (som-room-stance ((the som-room-stance-rule of Self)))
+  (som-social-gap ((the som-social-gap-rule of Self)))
+
+  (som-room-stance-rule
+    ((if ((has-value (the som-social-room of Self))
+          and
+           (has-value (the som-entered-player of Self)))
+         then (if ((has-value (the som-explored-room of (curr-situation)))
+                   and
+                    ((not ((the som-explored-room of (curr-situation)) = (:seq)))
+                     and
+                      ((has-value (the som-known-player of (curr-situation)))
+                       and
+                        (not ((the som-known-player of (curr-situation)) = (:seq))))))
+                  then (if (((the seq-length of
+                             (forall-seq ?room in (the som-explored-room of (curr-situation))
+                               where (?room = (the som-social-room of Self))
+                               ?room)) > 0)
+                            and
+                             ((the seq-length of
+                               (forall-seq ?who in (the som-known-player of (curr-situation))
+                                 where (?who = (the som-entered-player of Self))
+                                 ?who)) > 0))
+                           then (if ((has-value (the som-safe-room of (the som-social-room of Self)))
+                                     and
+                                      ((has-value (the som-hostile-count of (the som-entered-player of Self)))
+                                       and
+                                        ((has-value (the som-trust-mark of (the som-entered-player of Self)))
+                                         and
+                                          ((has-value (the som-other-name of (the som-entered-player of Self)))
+                                           and
+                                            ((not ((the som-other-name of (the som-entered-player of Self)) = ""))
+                                             and
+                                              (not ((the som-hostile-count of (the som-entered-player of Self)) < 0)))))))
+                                    then (if ((the som-safe-room of (the som-social-room of Self)) = t)
+                                             then (:seq)
+                                             else (if ((the som-safe-room of (the som-social-room of Self)) = f)
+                                                      then (if (((the som-trust-mark of (the som-entered-player of Self)) = trusted)
+                                                                or
+                                                                 ((the som-trust-mark of (the som-entered-player of Self)) = uncertain))
+                                                               then (:seq)
+                                                               else (if ((the som-trust-mark of (the som-entered-player of Self)) = untrustworthy)
+                                                                        then (if ((the som-hostile-count of (the som-entered-player of Self)) < 1)
+                                                                                 then nil
+                                                                                 else (if ((the som-hostile-count of (the som-entered-player of Self)) < 2)
+                                                                                          then stand
+                                                                                          else (if ((the som-hostile-count of (the som-entered-player of Self)) < 3)
+                                                                                                   then attack
+                                                                                                   else leave)))
+                                                                        else nil))
+                                                      else nil))
+                                    else nil)
+                           else nil)
+                  else nil)
+         else nil)))
+
+  (som-social-gap-rule
+    ((if ((has-value (the som-known-player of (curr-situation)))
+          and
+           (has-value (the som-explored-room of (curr-situation))))
+         then ((if ((the som-known-player of (curr-situation)) = (:seq))
+                   then (:seq)
+                   else (forall-seq ?p in (the som-known-player of (curr-situation))
+                          where (((not (has-value (the som-other-name of ?p)))
+                                  or
+                                   ((the som-other-name of ?p) = ""))
+                                 or
+                                  (((not (has-value (the som-hostile-count of ?p)))
+                                    or
+                                     ((has-value (the som-hostile-count of ?p))
+                                      and
+                                       ((the som-hostile-count of ?p) < 0)))
+                                   or
+                                    ((not (has-value (the som-trust-mark of ?p)))
+                                     or
+                                      (((has-value (the som-hostile-count of ?p))
+                                        and
+                                         ((the som-trust-mark of ?p) = untrustworthy))
+                                       and
+                                        ((the som-hostile-count of ?p) < 1)))))
+                          ?p))
+               append
+               (if ((has-value (the som-social-room of Self))
+                    and
+                     ((not ((the som-explored-room of (curr-situation)) = (:seq)))
+                      and
+                       (((the seq-length of
+                          (forall-seq ?room in (the som-explored-room of (curr-situation))
+                            where (?room = (the som-social-room of Self))
+                            ?room)) > 0)
+                        and
+                         (not (has-value (the som-safe-room of (the som-social-room of Self)))))))
+                   then (:seq (the som-social-room of Self))
+                   else (:seq)))
+         else nil))))

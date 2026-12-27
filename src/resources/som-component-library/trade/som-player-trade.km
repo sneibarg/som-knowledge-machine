@@ -1,0 +1,20 @@
+;; som-player-trade.km
+;; One sequence of known trade shops on the player situation, in caller order.
+;; This filename avoids colliding with Som-Trade-Shop.km on Windows.
+;; The sequence is separate from som-known-shop and from som-known-jeweler.
+
+(som-known-trade has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Trade-Shop))
+  (inverse (som-known-trade-of))
+  (original-slot (t))
+  (text-gloss ("includes the trade shop known to this player")))
+
+(som-known-trade-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("is a trade shop known to")))

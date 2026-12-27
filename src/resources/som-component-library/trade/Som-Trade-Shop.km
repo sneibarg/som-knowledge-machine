@@ -1,0 +1,14 @@
+;; Som-Trade-Shop.km
+;; One shop whose trade is not the provision stock and not the jeweler.
+;; som-shop-name, som-shop-room, and som-shop-keeper are reused.
+;; som-shop-trade is one sequence of magic, weapon, armor, boat, pet, or general.
+;; Unset means the trade is not known. (:seq) means none of those six.
+;; A shop with a room and no offers has been listed and sells nothing.
+
+(Som-Trade-Shop has (superclasses (Thing)))
+
+(som-shop-trade has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("magic, weapon, armor, boat, pet, or general, one sequence")))

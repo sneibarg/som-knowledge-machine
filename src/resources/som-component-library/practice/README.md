@@ -1,6 +1,6 @@
 # Practice facts
 
-This package stores the practice listing, the score's train count, the `gain list` rows, and whether a room accepted practice or gain. The caller asserts every slot. A read returns that value. No file in this package declares a rule, a relation, or a conclusion.
+This package stores the practice listing, the score's train count, the `gain list` rows, and whether a room accepted practice or gain. The caller asserts every slot. A read returns that value. No file in this package declares a rule, a relation, or a conclusion. The train view reads a learned ability and answers `som-practice-choice`.
 
 The level directive does not read these frames. Its attempts do not name `practice` or `train`. The personality view does not read `som-class-name`. The train view reads `Som-Learned-Ability` through `som-known-ability`. It does not read the other three classes. Weapon percents from bare practice stay on `Som-Weapon-Skill`. Sessions left on that listing stay on `som-practices-left` in the gear package.
 
@@ -60,9 +60,9 @@ Each ability, offer, and room is its own frame. This package has no index sequen
 
 `som-offers-stale` was left unset, so the read is empty. A second player does not see `*State` asserted in this situation.
 
-## What a later conclusion will read
+## What the train view reads
 
-These contracts follow [Conclusion Driven Development](../../../../docs/reference/ConclusionDrivenDevelopment.md). The train view reads a learned ability through `som-known-ability`. The practice state, the gain rows, and the room marks stay in this package. The caller owns the listing, the score line, the gain rows, and the room marks.
+These contracts follow [Conclusion Driven Development](../../../../docs/reference/ConclusionDrivenDevelopment.md). The train view reads a learned ability through `som-known-ability`. `som-practice-choice` is empty until wisdom and constitution have reached the help line, and then it is the skill order. The practice state, the gain rows, and the room marks stay in this package. The caller owns the listing, the score line, the gain rows, and the room marks.
 
 | Slot | What the caller stores |
 | --- | --- |

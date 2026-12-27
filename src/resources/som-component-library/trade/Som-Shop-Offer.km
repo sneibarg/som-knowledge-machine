@@ -1,0 +1,47 @@
+;; Som-Shop-Offer.km
+;; One line from a shop list.
+;; som-offer-name is the short description on that line.
+;; som-offer-count is a number, or unlimited when the line shows no quantity.
+;; som-offer-shop names the trade shop that sells it.
+
+(Som-Shop-Offer has (superclasses (Thing)))
+
+(som-offer-name has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the listed name of this good")))
+
+(som-offer-level has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the listed level of this good")))
+
+(som-offer-price has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the listed price in silver")))
+
+(som-offer-count has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the listed count, or unlimited when the line shows none")))
+
+(som-offer-shop has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Trade-Shop))
+  (inverse (som-offer-shop-of))
+  (original-slot (t))
+  (text-gloss ("the trade shop that sells this good")))
+
+(som-offer-shop-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("sells this listed good")))

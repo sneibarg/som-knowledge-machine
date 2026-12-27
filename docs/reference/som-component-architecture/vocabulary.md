@@ -1,6 +1,6 @@
 # Vocabulary
 
-Fifty classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`. Thirty-two relations are `N-to-1` slots whose inverse is declared beside them. The slots this library declares are `*Fluent`. A conclusion is written in one `(every ... has ...)` so two files do not store two values on the same slot. Nine legacy classes remain declarations without behavior of their own; shared gear and alignment fields can support caller assessments and re-gearing. `Som-Alignment` still has no rule of its own. The alignment package reads the creation choice and the score frame. Personality conclusions are on `Som-Personality-View`. Fiscal conclusions are on `Som-Fiscal-View`. Train conclusions are on `Som-Train-View`. The train view reads `Som-Learned-Ability`. Npc conclusions are on `Som-Npc-View`. Safe-room conclusions are on `Som-Safe-Room-View`. Service conclusions are on `Som-Service-View`.
+Fifty-eight classes subclass `Thing`. `Som-Agentic-Player` subclasses `Situation`. Thirty-nine relations are `N-to-1` slots whose inverse is declared beside them. The slots this library declares are `*Fluent`. A conclusion is written in one `(every ... has ...)` so two files do not store two values on the same slot. Nine legacy classes remain declarations without behavior of their own; shared gear and alignment fields can support caller assessments and re-gearing. `Som-Alignment` still has no rule of its own. The alignment package reads the creation choice and the score frame. Personality conclusions are on `Som-Personality-View`. Fiscal conclusions are on `Som-Fiscal-View`. Train conclusions are on `Som-Train-View`. The train view reads `Som-Learned-Ability`. Npc conclusions are on `Som-Npc-View`. Safe-room conclusions are on `Som-Safe-Room-View`. Service conclusions are on `Som-Service-View`. Trade conclusions are on `Som-Shop-View`. Social conclusions are on `Som-Social-View`.
 
 This note is the caller-facing list. Every declared frame, including the helper conclusions and every `*-rule` slot, is in [Objects](objects.md).
 
@@ -230,6 +230,18 @@ Hunger and thirst stay with the caller. The caller asserts known shops, foods, a
 
 `Som-Provision-View` answers `som-open-shop`, `som-food-supply`, `som-drink-supply`, and `som-provision-needs-evidence`. A food is complete when its shop is open. A bought drink uses the same shop test. A filled drink needs a fountain room, a container name other than `""`, and an open shop whose vessel sequence contains that name. An open shop has a room, and a named keeper is a shopkeeper. The [provision guide](../../../src/resources/som-component-library/provision/README.md) defines the contracts and the waterskin example.
 
+## Listed goods
+
+The caller asserts `som-shop-trade` on a `Som-Trade-Shop` for magic, weapon, armor, boat, and general. A pet list asserts `pet`. An item list leaves the trade unset. `Som-Shop-Offer` holds the listed name, level, price, and count. The count is a number, or `unlimited` when the line shows none. `som-known-trade` and `som-known-offer` are ordered sequences on the player situation. Replace each one with `now-has`.
+
+`Som-Shop-View` answers `som-item-offer`, `som-item-shop`, `som-shops-of-trade`, and `som-trade-gap`. Set `som-sought-name` to the listed short description. Set `som-sought-shop` when the search is one shop. Set `som-sought-trade` when the search is one trade. The [trade guide](../../../src/resources/som-component-library/trade/README.md) defines the contracts.
+
+## Other players
+
+The caller asserts `som-other-name`, `som-hostile-count`, and `som-trust-mark` on each `Som-Other-Player`. The count is how many `Som-Murder-Attempt` frames are on `som-player-attempt`. Each attempt's `som-attempt-at` is the date-time of that occurrence. The mark is `trusted`, `uncertain`, or `untrustworthy`. Unset means inference has not answered. `som-known-player` is the ordered sequence of player frames. Replace it with `now-has`.
+
+`Som-Social-View` answers `som-room-stance` and `som-social-gap`. Set `som-social-room` to the explored room and `som-entered-player` to the other player. The [social guide](../../../src/resources/som-component-library/social/README.md) defines the contracts.
+
 ## Considered beings
 
 The caller asserts `som-npc-name`, `som-consider-mark`, and, for the Mota line, `som-npc-type` on each `Som-Npc`. `som-known-npc` is the ordered sequence of those frames. Replace it with `now-has`.
@@ -266,4 +278,16 @@ The caller asserts `som-race-name` (`human`, `elf`, `dwarf`, or `giant`), `som-c
 
 The caller asserts `som-stat-name`, `som-stat-current`, and `som-stat-maximum` on each `Som-Stat`. `som-known-stat` is the ordered sequence of those frames. `som-known-ability` is the ordered sequence of `Som-Learned-Ability`. Replace either sequence with `now-has`.
 
-`Som-Train-View` answers `som-stat-gap`, `som-skill-gap`, `som-stat-order`, `som-skill-order`, `som-train-order`, and `som-train-needs-evidence`. Wisdom is first while it is short of its maximum. The [train guide](../../../src/resources/som-component-library/train/README.md) defines the contracts.
+`Som-Train-View` answers `som-stat-gap`, `som-skill-gap`, `som-stat-order`, `som-skill-order`, `som-train-order`, `som-train-needs-evidence`, `som-train-first`, `som-train-choice`, and `som-practice-choice`. Wisdom is first while it is short of its maximum. Wisdom and constitution are raised to 18 before any other stat and before a practice session. The [train guide](../../../src/resources/som-component-library/train/README.md) defines the contracts.
+
+## Class guild halls
+
+`Som-Class-Hall` and `Som-Class-Hall-View` subclass `Thing` in the `class-hall`
+package. `som-known-hall` / `som-known-hall-of` is a player-owned sequence of
+membership records; `som-hall-room` / `som-hall-room-of` links each record to
+its `Som-Explored-Room`. `som-hall-class` names that membership's class.
+`som-hall-search-from` is the observed origin on the view. The player class is
+the existing `som-character-class` link with `som-class-name` on its target.
+All added slots are fluent. The [hall contract](../../../src/resources/som-component-library/class-hall/README.md)
+defines absence, status, ordering, evidence, and restrictions. `Som-Route` also
+accepts optional `som-route-excluded-room`, a sequence of rooms to avoid entering.

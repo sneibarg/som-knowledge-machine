@@ -34,7 +34,8 @@
 (deftest som-components-path-points-at-the-library
   (is (str/ends-with? (slash kb/som-components-path) "som-component-library/"))
   (is (.isFile (io/file kb/som-components-path "README.md")))
-  (is (.isFile (io/file kb/som-components-path "Som-Level-Goal.km"))))
+  (is (.isFile (io/file kb/som-components-path "level" "Som-Level-Goal.km")))
+  (is (.isFile (io/file kb/som-components-path "class-hall" "Som-Class-Hall-View.km"))))
 
 (deftest a-loaded-expression-stays-in-the-prompt-session
   (let [first-dir (.toFile (java.nio.file.Files/createTempDirectory

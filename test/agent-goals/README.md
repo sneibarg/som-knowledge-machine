@@ -251,3 +251,14 @@ multi-mob example requires a shop weapon and successive intermediate weapons;
 the multi-goal example reuses and re-equips one purchased prerequisite. These
 tests do not claim live combat success, global optimality, or exhaustive search
 over every prerequisite history.
+
+## Class hall reasoning
+
+`som.km.class-hall-goal-test` covers evidenced guild memberships and conditional
+routes. `clojure -M:test -n som.km.class-hall-goal-test` tests multiple halls for
+all four ROM class examples, missing class/index/room evidence, current-room
+preference, foreign or unresolved memberships, alternate paths avoiding foreign
+intermediate rooms, optional route exclusions, door prerequisites, updated maps
+and class names, player isolation, and prompt/HTTP translation. These assertions
+prove conclusions over fixtures, not discovery or live arrival. See the
+[contract](../../src/resources/som-component-library/class-hall/README.md).

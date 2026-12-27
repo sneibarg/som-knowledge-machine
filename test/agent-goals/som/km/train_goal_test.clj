@@ -104,6 +104,10 @@
     (answer state "*PlayerA" "(the fluent-status of som-stat-current)" "(*Fluent)")
     (answer state "*PlayerA" "(the fluent-status of som-known-ability)" "(*Fluent)")
     (answer state "*PlayerA" "(the fluent-status of som-train-order)" "(*Fluent)")
+    (answer state "*PlayerA" "(the fluent-status of som-train-first)" "(*Fluent)")
+    (answer state "*PlayerA" "(the fluent-status of som-train-first-gap)" "(*Fluent)")
+    (answer state "*PlayerA" "(the fluent-status of som-train-choice)" "(*Fluent)")
+    (answer state "*PlayerA" "(the fluent-status of som-practice-choice)" "(*Fluent)")
     (answer state "*PlayerA" "(the inverse of som-character-class)" "(som-character-class-of)")
     (answer state "*PlayerA" "(the inverse of som-character-race)" "(som-character-race-of)")
     (answer state "*PlayerA" "(the inverse of som-known-stat)" "(som-known-stat-of)")
@@ -127,7 +131,10 @@
                       (listing)
                       [(links "*Kind" "*Elf" "(:seq *Str *Int *Wis *Dex *Con)" "(:seq *Dodge *Peek *Lore)")])]
     (sees forms "som-stat-order" "((:seq *Int *Dex *Str))")
-    (sees forms "som-train-order" "((:seq *Int *Dex *Str *Peek))")))
+    (sees forms "som-train-order" "((:seq *Int *Dex *Str *Peek))")
+    (sees forms "som-train-first" "((:seq))")
+    (sees forms "som-train-choice" "((:seq *Int *Dex *Str))")
+    (sees forms "som-practice-choice" "((:seq *Peek))")))
 
 (deftest a-cleric-does-not-train-wisdom-twice
   (let [forms (concat [(race "*Dwarf" "dwarf" "wisdom" "(:seq strength wisdom constitution)")]
@@ -179,7 +186,10 @@
     (sees forms "som-stat-order" "((:seq))")
     (sees forms "som-skill-order" "((:seq))")
     (sees forms "som-train-order" "((:seq))")
-    (sees forms "som-train-needs-evidence" "((:seq))")))
+    (sees forms "som-train-needs-evidence" "((:seq))")
+    (sees forms "som-train-first" "((:seq))")
+    (sees forms "som-train-choice" "((:seq))")
+    (sees forms "som-practice-choice" "((:seq))")))
 
 (deftest a-missing-race-leaves-the-stat-order-empty
   (let [forms (concat [(stat "*Wis" "wisdom" 13 18)
@@ -242,18 +252,85 @@
                           (links-for "*PlayerB")
                           "(*Other has (instance-of (Som-Train-View)))"])]
     (answer split "*PlayerA" "(the som-stat-order of *Plan)" "((:seq *Wis *Int *Dex *Str))")
+    (answer split "*PlayerA" "(the som-train-first of *Plan)" "((:seq *Wis))")
     (answer split "*PlayerB" "(the som-stat-order of *Other)" "((:seq *Str))")
+    (answer split "*PlayerB" "(the som-train-first-gap of *Other)" "((:seq constitution))")
+    (answer split "*PlayerB" "(the som-train-first of *Other)" "nil")
     (answer split "*PlayerB" "(the som-character-race of *PlayerA)" "nil")
     (answer split "*PlayerA" "(the som-class-primary of *Human)" "nil")))
 
 (deftest a-new-train-view-sees-a-raised-wisdom
   (let [state (plan (elf))
         asked (answer state "*PlayerA" "(the som-stat-order of *Plan)" "((:seq *Wis *Int *Dex *Str))")
-        revised (assert-in asked "*PlayerA"
+        chosen (answer asked "*PlayerA" "(the som-train-choice of *Plan)" "((:seq *Wis))")
+        revised (assert-in chosen "*PlayerA"
                            ["(*Wis now-has (som-stat-current (18)))"
                             "(*Later has (instance-of (Som-Train-View)))"])]
     (answer revised "*PlayerA" "(the som-stat-order of *Plan)" "((:seq *Wis *Int *Dex *Str))")
-    (answer revised "*PlayerA" "(the som-stat-order of *Later)" "((:seq *Int *Dex *Str))")))
+    (answer revised "*PlayerA" "(the som-train-choice of *Plan)" "((:seq *Wis))")
+    (answer revised "*PlayerA" "(the som-stat-order of *Later)" "((:seq *Int *Dex *Str))")
+    (answer revised "*PlayerA" "(the som-train-first of *Later)" "((:seq))")
+    (answer revised "*PlayerA" "(the som-train-choice of *Later)" "((:seq *Int *Dex *Str))")
+    (answer revised "*PlayerA" "(the som-practice-choice of *Later)" "((:seq *Peek))")))
+
+(deftest help-raises-wisdom-and-constitution-to-18-before-anything-else
+  (sees (elf) "som-train-first" "((:seq *Wis))")
+  (sees (elf) "som-train-choice" "((:seq *Wis))")
+  (sees (elf) "som-practice-choice" "((:seq))")
+  (sees (elf) "som-train-first-gap" "((:seq))")
+  (sees (elf) "som-skill-order" "((:seq *Peek))")
+  (sees (elf) "som-train-order" "((:seq *Wis *Int *Dex *Str *Peek))")
+  (let [past (concat [(race "*Human" "human" "strength" "(:seq)")]
+                     [(stat "*Str" "strength" 13 18)
+                      (stat "*Int" "intelligence" 13 18)
+                      (stat "*Wis" "wisdom" 19 25)
+                      (stat "*Dex" "dexterity" 13 18)
+                      (stat "*Con" "constitution" 16 22)
+                      (ability "*Peek" "peek" "f" "f")]
+                     [(links nil "*Human" "(:seq *Str *Int *Wis *Dex *Con)" "(:seq *Peek)")])
+        open (concat [(race "*Human" "human" "strength" "(:seq)")]
+                     [(stat "*Str" "strength" 13 18)
+                      (stat "*Int" "intelligence" 13 18)
+                      (stat "*Wis" "wisdom" 18 25)
+                      (stat "*Dex" "dexterity" 13 18)
+                      (stat "*Con" "constitution" 18 22)
+                      (ability "*Peek" "peek" "f" "f")]
+                     [(links nil "*Human" "(:seq *Str *Int *Wis *Dex *Con)" "(:seq *Peek)")])
+        capped (concat [(race "*Elf" "elf" "intelligence" "(:seq intelligence dexterity)")]
+                       [(stat "*Str" "strength" 12 16)
+                        (stat "*Int" "intelligence" 14 20)
+                        (stat "*Wis" "wisdom" 18 18)
+                        (stat "*Dex" "dexterity" 15 21)
+                        (stat "*Con" "constitution" 14 15)
+                        (ability "*Peek" "peek" "f" "f")]
+                       [(links nil "*Elf" "(:seq *Str *Int *Wis *Dex *Con)" "(:seq *Peek)")])
+        unread (concat [(race "*Human" "human" "wisdom" "(:seq)")]
+                       [(stat "*Wis" "wisdom" 13 18)
+                        (stat "*Con" "constitution" 18 18)
+                        (ability "*Peek" "peek" nil "f")]
+                       [(links nil "*Human" "(:seq *Wis *Con)" "(:seq *Peek)")])
+        missing (concat [(race "*Human" "human" "strength" "(:seq)")]
+                        [(stat "*Str" "strength" 13 18)
+                         (stat "*Int" "intelligence" 13 18)
+                         (stat "*Wis" "wisdom" 13 18)
+                         (stat "*Dex" "dexterity" 13 18)]
+                        [(links nil "*Human" "(:seq *Str *Int *Wis *Dex)" "(:seq)")])]
+    (sees past "som-train-first" "((:seq *Con))")
+    (sees past "som-train-choice" "((:seq *Con))")
+    (sees past "som-practice-choice" "((:seq))")
+    (sees past "som-stat-order" "((:seq *Wis *Str *Int *Dex *Con))")
+    (sees open "som-train-first" "((:seq))")
+    (sees open "som-train-choice" "((:seq *Wis *Str *Int *Dex *Con))")
+    (sees open "som-practice-choice" "((:seq *Peek))")
+    (sees capped "som-train-first" "((:seq *Con))")
+    (sees capped "som-practice-choice" "((:seq))")
+    (sees unread "som-train-choice" "((:seq *Wis))")
+    (sees unread "som-practice-choice" "((:seq))")
+    (sees unread "som-skill-order" "nil")
+    (sees missing "som-train-first-gap" "((:seq constitution))")
+    (sees missing "som-train-first" "nil")
+    (sees missing "som-train-choice" "nil")
+    (sees missing "som-practice-choice" "nil")))
 
 (deftest train-files-do-not-use-refused-forms
   (let [files (->> (io/file "src/resources/som-component-library")

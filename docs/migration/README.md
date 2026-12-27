@@ -37,6 +37,10 @@ The original source is one concatenated Lisp file, `src/knowledge-machine/km-2-5
 
 ## Maintenance
 
+- [Class guild halls](class-guild-halls.md): evidenced class halls and conditional
+  routes that avoid known foreign guild rooms.
+
+
 - [Gear recovery strategies](gear-recovery.md): extend the existing gear package
   with sources, observed snapshots, and conditional purchase/intermediate-mob plans.
 

@@ -1,0 +1,12 @@
+;; Som-Murder-Attempt.km
+;; One lethal attack by another player, and the date-time of that page.
+;; The caller posts one inference case per attempt. The date-time is the
+;; case id. The conditioned state is the incident bucket, not the clock.
+
+(Som-Murder-Attempt has (superclasses (Thing)))
+
+(som-attempt-at has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("the date-time of this murder attempt")))

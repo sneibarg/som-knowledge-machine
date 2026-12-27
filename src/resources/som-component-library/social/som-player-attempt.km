@@ -1,0 +1,20 @@
+;; som-player-attempt.km
+;; The dated murder attempts that make up this player's hostile count,
+;; in occurrence order. This filename avoids colliding with
+;; Som-Murder-Attempt.km on Windows.
+
+(som-player-attempt has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (domain (Thing))
+  (range (Som-Murder-Attempt))
+  (inverse (som-player-attempt-of))
+  (original-slot (t))
+  (text-gloss ("includes this player's murder attempts in occurrence order")))
+
+(som-player-attempt-of has
+  (instance-of (Slot))
+  (cardinality (N-to-1))
+  (fluent-status (*Fluent))
+  (text-gloss ("is a murder attempt of")))

@@ -71,3 +71,11 @@ Replace either link with `now-has`. All three race slots are fluent. Another pla
 ```
 
 `(the som-service-class of *Lock)` is `(:seq thief)`.
+
+## Class guild hall consumers
+
+The [class hall view](../class-hall/README.md) reads `som-character-class` and
+`som-class-name` on that linked class frame. A class used for hall search must
+therefore carry its canonical name. Train stat ordering remains based on the
+race's asserted primary lists, and the service view remains a class capability
+lookup. A class hall does not establish that a trainer or practitioner is present.
