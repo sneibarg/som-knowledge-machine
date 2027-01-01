@@ -4,8 +4,10 @@
   load-kb reads a file as UTF-8, or as ISO-8859-1 when the bytes are not
   UTF-8, and evaluates each expression. The inference engine is reset
   once at the start of the load. A form that is not ported yet follows
-  :on-error. save-kb writes the text from som.km.writer. fastsave-kb
-  and fastload-kb stay refused.
+  :on-error. An unregistered Lisp function evaluated while the file
+  loads is ignored, and a constraint that depended on it is skipped.
+  save-kb writes the text from som.km.writer. fastsave-kb and
+  fastload-kb stay refused.
 
   Logging is off until start-logging. A checkpoint remembers the
   knowledge base value. undo restores that value. keeping-kb evaluates
@@ -20,6 +22,7 @@
             [som.km.errors :as errors]
             [som.km.frame :as frame]
             [som.km.kbutils :as kb]
+            [som.km.lambda :as lambda]
             [som.km.minimatch :as match]
             [som.km.print :as print]
             [som.km.prototypes :as prototypes]
@@ -718,9 +721,10 @@
                         (add-text (print/km-format expr))
                         (add-text "\n"))
                     state)
-            result (km-int (assoc state :query (assoc (:query state) :instances-being-unified nil))
-                           expr
-                           :fail-mode (or (:top-level-fail-mode (:query state)) :fail))]
+            result (binding [lambda/*ignore-lisp?* true]
+                     (km-int (assoc state :query (assoc (:query state) :instances-being-unified nil))
+                             expr
+                             :fail-mode (or (:top-level-fail-mode (:query state)) :fail)))]
         (cond
           (= "not-ported" (:error result))
           (let [noted (cond-> (dissoc result :error :message)
@@ -744,7 +748,8 @@
           :else
           (let [result (if (or (:eval-instances options)
                                (frame/curr-prototype (:kb result)))
-                         (expand-instances result (:value result) km-int 0)
+                         (binding [lambda/*ignore-lisp?* true]
+                           (expand-instances result (:value result) km-int 0))
                          result)
                 result (if (:verbose options)
                          (add-text result (str (print/km-format (:value result)) "\n"))

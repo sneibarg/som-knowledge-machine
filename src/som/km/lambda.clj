@@ -9,7 +9,9 @@
   km0, km-unique0, km, and km-unique are available only while one of
   those functions is running. The dynamic binding is stack-scoped
   because the function's parameter list is the KM argument list and
-  cannot take the knowledge base as an extra argument."
+  cannot take the knowledge base as an extra argument. load-kb binds
+  *ignore-lisp?* while it evaluates a file form, so an unregistered
+  Lisp list is ignored instead of recorded."
   (:require [som.km.errors :as errors]
             [som.km.frame :as frame]
             [som.km.kbutils :as kb]
@@ -24,6 +26,16 @@
   callback can put the returned knowledge base back for the next
   callback. The outer binding returns when the inner call returns."
   nil)
+
+(def ^{:dynamic true
+       :doc "When true, a Lisp function list is not an error and is not called.
+
+  load-kb binds this while it evaluates one file form. A query leaves
+  it false, so the same form still records that it is not a registered
+  Clojure function. The result carries :lisp-ignored. A constraint that
+  reached the form is skipped, and the values stay."}
+  *ignore-lisp?*
+  false)
 
 (def ^:private zero-arg-return
   "In call to external Lisp procedure%n  %s%nLisp procedure should return a list of fully evaluated KM objects (e.g.,%ninstances, or :seq/:bag/:pair of instances), but instead returned:%n   %s")
@@ -220,9 +232,10 @@
 (defn- registered-fn
   "The Clojure function stored under the symbol name, or a failure map.
 
-  A list is Lisp source and is not called. A missing name records
-  No Clojure function. A stored value that is not a function fails
-  with :not-fn and leaves the error to the call site."
+  A list is Lisp source and is not called. During load-kb that list
+  records nothing and returns no value, and :lisp-ignored is set. A
+  missing name records No Clojure function. A stored value that is not
+  a function fails with :not-fn and leaves the error to the call site."
   [state form]
   (cond
     (term/km-symbol? form)
@@ -236,11 +249,14 @@
         {:ok false
          :state (assoc (user-error state "No Clojure function %s." key) :value nil)}))
     (term/cons? form)
-    {:ok false
-     :state (assoc (user-error state
-                               "Lisp code %s is not a registered Clojure function."
-                               (shown form))
-                   :value nil)}
+    (if *ignore-lisp?*
+      {:ok false
+       :state (assoc state :value nil :lisp-ignored true)}
+      {:ok false
+       :state (assoc (user-error state
+                                 "Lisp code %s is not a registered Clojure function."
+                                 (shown form))
+                     :value nil)})
     :else
     {:ok false
      :state (assoc (user-error state "No Clojure function %s." (shown form))
@@ -251,8 +267,9 @@
 
   :value is the listified return when every element is fully evaluated.
   A Lisp list, a missing name, a value that is not a function, or a bad
-  return records a user error and :value is nil. Self is the frame of
-  the slot read, for callbacks only."
+  return records a user error and :value is nil. During load-kb a Lisp
+  list records nothing, :value is nil, and :lisp-ignored is set. Self
+  is the frame of the slot read, for callbacks only."
   [state lispcode km-int]
   (let [found (registered-fn state lispcode)]
     (clean

@@ -5017,7 +5017,9 @@
               (let [fail-mode (or fail-mode :fail)
                     commented expr
                     cleaned (strip-comments expr)
-                    state (-> state
+                    ;; :lisp-ignored belongs to the result that set it. A later
+                    ;; expression must not inherit it and skip a real constraint.
+                    state (-> (dissoc state :lisp-ignored)
                               (assoc :current-expr commented
                                      :fail-mode fail-mode
                                      :target target)

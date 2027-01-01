@@ -27,7 +27,10 @@
   Named pair-filter returns the kept pairs and does not delete.
   A general set-filter name is applied by som.km.lambda.
   remove-violating-instances? starts false, so that filter still runs
-  and the original values stay."
+  and the original values stay. While load-kb evaluates a file, a
+  set-constraint or value constraint whose test is an unregistered
+  Lisp function is skipped. The values stay, and no violation is
+  recorded."
   (:require [som.km.errors :as errors]
             [som.km.explain :as explain]
             [som.km.frame :as frame]
@@ -75,6 +78,18 @@
 (defn- refused?
   [state]
   (= "not-ported" (:error state)))
+
+(defn- lisp-skipped?
+  "True when this result is a Lisp function the loader left unevaluated.
+
+  The body did not run. A constraint that reached the form is not a
+  violation, and the values stay."
+  [state]
+  (boolean (:lisp-ignored state)))
+
+(defn- drop-lisp-note
+  [state]
+  (dissoc state :lisp-ignored))
 
 (defn- km
   [state expr & {:keys [fail-mode target] :or {fail-mode :fail}}]
@@ -452,7 +467,11 @@
       (if (stack/looping-on? (:kb state) (:query state) body)
         (succeed state true)
         (let [found (km state body)]
-          (if (refused? found) found (succeed found (some? (:value found)))))))
+          (cond
+            (refused? found) found
+            ;; The loader ignored the Lisp test. Skip the check.
+            (lisp-skipped? found) (succeed (drop-lisp-note found) true)
+            :else (succeed found (some? (:value found)))))))
 
     :else
     (-> (errors/report-error state :user-error "Unrecognized form of constraint %s"
@@ -546,7 +565,10 @@
           (let [body (subst-symbol (kb/vals-to-val values) (symbol "TheValues")
                                    (nth-el constraint 1))
                 found (km state body)]
-            (if (refused? found) found (succeed found (some? (:value found)))))
+            (cond
+              (refused? found) found
+              (lisp-skipped? found) (succeed (drop-lisp-note found) true)
+              :else (succeed found (some? (:value found)))))
           sometimes (succeed state true)
           set-filter (succeed state true)
           (-> (errors/report-error state :user-error
@@ -764,6 +786,8 @@
                 found (km state body)]
             (cond
               (refused? found) found
+              (lisp-skipped? found)
+              (recur (term/cdr constraints) (drop-lisp-note found))
               (nil? (:value found))
               (assoc found :value [constraint (kb/vals-to-val (kb/valsets-to-&&-exprs expr-sets))])
               :else (recur (term/cdr constraints) found)))
@@ -1057,6 +1081,7 @@
             found (km state body)]
         (cond
           (refused? found) found
+          (lisp-skipped? found) (assoc (drop-lisp-note found) :value vals)
           (some? (:value found)) (assoc found :value vals)
           :else
           (-> (errors/report-error found :user-error

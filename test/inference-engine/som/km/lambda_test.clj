@@ -279,3 +279,38 @@
       (is (nil? (:value read)))
       (is (mentions? #"not a registered Clojure function" read))
       (is (not= (term-of "(blue)") (:value read))))))
+
+(deftest a-query-records-a-lisp-set-constraint
+  (let [declared (evaluate "(every Gauge has (value ((set-constraint (#'(LAMBDA () (LIST 't))))
+                                                                    (constraint ((#'(LAMBDA () (LIST 't))) and t)))))")
+        stored (on declared "(_G1 has (instance-of (Gauge)) (value (1)))")
+        read (on stored "(the value of _G1)")]
+    (is (mentions? #"not a registered Clojure function" read))
+    (is (mentions? #"set-constraint violation" read))
+    (is (not= (term-of "(t)") (:value read)))))
+
+(deftest a-load-ignores-a-lisp-constraint
+  (with-temp path
+    (spit path "(every Gauge has (value ((set-constraint (#'(LAMBDA () (LIST 't))))
+                                                        (constraint ((#'(LAMBDA () (LIST 't))) and t)))))
+(_G1 has (instance-of (Gauge)) (value (1)))
+(the value of _G1)
+" :encoding "UTF-8")
+    (let [loaded (evaluate (str "(load-kb \"" (slash path) "\")"))]
+      (is (empty? (:errors loaded)))
+      (is (utils/member? 1 (own loaded (symbol "_G1") (symbol "value"))))
+      (is (not (mentions? #"not a registered Clojure function" loaded)))
+      (is (not (mentions? #"set-constraint violation" loaded)))
+      (is (not (mentions? #"Constraint violation" loaded))))))
+
+(deftest a-load-still-records-a-real-constraint-violation
+  (with-temp path
+    (spit path "(every Gauge has (value ((set-constraint (#'(LAMBDA () (LIST 't))))
+                                                        (set-constraint (not t)))))
+(_G1 has (instance-of (Gauge)) (value (1)))
+(the value of _G1)
+" :encoding "UTF-8")
+    (let [loaded (evaluate (str "(load-kb \"" (slash path) "\")"))]
+      (is (mentions? #"set-constraint violation" loaded))
+      (is (not (mentions? #"not a registered Clojure function" loaded)))
+      (is (utils/member? 1 (own loaded (symbol "_G1") (symbol "value")))))))
