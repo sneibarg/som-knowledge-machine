@@ -22,11 +22,17 @@
   subsumption is som.km.subsumes.
 
   The interpreter is passed in as km-int. This namespace does not
-  require it, and it does not require the slot-value reader."
+  require it, and it does not require the slot-value reader.
+
+  Named pair-filter returns the kept pairs and does not delete.
+  A general set-filter name is applied by som.km.lambda.
+  remove-violating-instances? starts false, so that filter still runs
+  and the original values stay."
   (:require [som.km.errors :as errors]
             [som.km.explain :as explain]
             [som.km.frame :as frame]
             [som.km.kbutils :as kb]
+            [som.km.lambda :as lambda]
             [som.km.stack :as stack]
             [som.km.taxonomy :as taxonomy]
             [som.km.term :as term]
@@ -1004,17 +1010,17 @@
       ;; The Lisp returns t here, which is not a value list.
       (assoc state :value (symbol "t"))
       (utils/eql? head (symbol "set-filter"))
-      ;; The Lisp drops values only when *remove-violating-instances*
-      ;; is set, and that flag starts nil. A named pair-filter is
-      ;; applied here anyway. An unknown filter is recorded and the
-      ;; values stay. Dropped values are not deleted.
+      ;; pair-filter does not delete. A general name follows the flag,
+      ;; which starts nil, so the filter still runs and the original
+      ;; values stay. When the flag is set and the read has a target,
+      ;; each dropped value is deleted.
       (let [filter-name (nth-el constraint 1)]
         (if (pair-filter-name? filter-name)
           (assoc state :value (pair-filter vals))
-          (-> (errors/report-error state :user-error
-                                   "Unrecognized set-filter %s!"
-                                   (errors/format-term filter-name))
-              (assoc :value vals))))
+          (lambda/apply-filter state vals filter-name
+                               remove-violating-instances?
+                               target
+                               *km-int*)))
       (#{(symbol "at-least") (symbol "exactly") (symbol "at-most")} head)
       (let [n (nth-el constraint 1)
             class (nth-el constraint 2)
@@ -1102,8 +1108,11 @@
                state sets]
           (cond
             (refused? state) state
+            ;; The end of the walk is the list the set constraints
+            ;; produced, including a set-filter's kept values.
+            ;; Individual violators stay. Removal of those is off.
             (nil? vals)
-            (assoc state :value (if remove-violating-instances? nil (:value sets)))
+            (assoc state :value (:value sets))
             :else
             (let [hit (enforce-one-val state (term/car vals) constraints special instance slot)]
               (if (refused? hit)

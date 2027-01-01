@@ -92,10 +92,17 @@
   bindings is a map from a #t name to a term. Names match without regard
   to case. The prompt and the HTTP service pass an empty map. kb and
   query default to a fresh session, so a call that omits them does not
-  see an earlier call."
+  see an earlier call.
+
+  :km-functions is the caller-supplied registry of Clojure functions,
+  stored on the query under that key. The prompt and HTTP omit it. An
+  empty map clears a registry already on the query. When the key is
+  absent, a registry already on the query stays. A save does not write
+  it. Lookup uses the symbol name the reader stored and does not fold
+  case."
   ([text]
    (evaluate text {}))
-  ([text {:keys [bindings kb query]}]
+  ([text {:keys [bindings kb query] :as options}]
    (let [trimmed (str/trim (str (or text "")))]
      (if (str/blank? trimmed)
        {:ok false
@@ -105,7 +112,10 @@
          (cond
            (:ok read)
            (let [kb (or kb (:kb (session)))
-                 query (or query frame/empty-query)]
+                 query (or query frame/empty-query)
+                 query (if (contains? options :km-functions)
+                         (assoc query :km-functions (:km-functions options))
+                         query)]
              (present trimmed (interpreter/interpret kb query (:value read))))
 
            (= "empty" (:error read))

@@ -45,7 +45,9 @@
   passed in. A load resets the inference engine once at the start, and
   a form that is not ported yet follows :on-error. fastsave-kb stays
   refused.
-  Embedded Lisp is not evaluated.
+  Embedded Lisp is not evaluated. A registered #'NAME runs as a
+  Clojure function through som.km.lambda. A stored #'(LAMBDA ...) does
+  not. (eval ...), (setq ...), and fastsave-kb stay refused.
 
   :value is the answer list. :errors, :error-structures, and :warnings
   collect the notes the Lisp returns beside the answer. An error is
@@ -61,6 +63,7 @@
             [som.km.explain :as explain]
             [som.km.frame :as frame]
             [som.km.kbutils :as kb]
+            [som.km.lambda :as lambda]
             [som.km.license :as license]
             [som.km.loadkb :as loadkb]
             [som.km.minimatch :as match]
@@ -1898,8 +1901,12 @@
     (assoc state :query (:query cleared) :value (term/km-list (symbol "t")))))
 
 (defn- function-handler
-  [state _]
-  (embedded-refusal state (:current-expr state) "function is not evaluated."))
+  "Call a registered Clojure function with zero arguments.
+
+  The Lisp handler funcalls (function lispcode). A name in the query
+  registry is that function. A Lisp lambda list is a user error."
+  [state pieces]
+  (lambda/funcall-zero state (first pieces) km-int))
 
 (defn- path-handler
   [state pieces]
@@ -1915,10 +1922,11 @@
       (term/singleton? path)
       (km-int state (term/car path) :fail-mode (:fail-mode state))
       :else
-      (-> (report-error state :user-error
-                        "KM Syntax error: %s is not a valid KM expression"
-                        (print/km-format path))
-          (assoc :value nil)))))
+      (or (lambda/infix state path km-int)
+          (-> (report-error state :user-error
+                            "KM Syntax error: %s is not a valid KM expression"
+                            (print/km-format path))
+              (assoc :value nil))))))
 
 (defn- entry
   [pattern handler]

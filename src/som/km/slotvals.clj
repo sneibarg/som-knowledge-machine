@@ -12,13 +12,15 @@
   back, so a read does not drop it. Local and inherited constraints are
   enforced on the values just computed. A stored (no-inheritance)
   skips subslots and inherited rules. A default is evaluated once.
-  The interpreter is passed in, so this namespace does not call it
-  by name."
+  A user Set-Aggregation-Slot applies its quoted aggregation-function
+  to the whole value list. The interpreter is passed in, so this
+  namespace does not call it by name."
   (:require [som.km.classify :as classify]
             [som.km.errors :as errors]
             [som.km.explain :as explain]
             [som.km.frame :as frame]
             [som.km.kbutils :as kb]
+            [som.km.lambda :as lambda]
             [som.km.print :as print]
             [som.km.prototypes :as prototypes]
             [som.km.situations :as situations]
@@ -1631,4 +1633,9 @@
                     "(the append of %s): argument should be a single sequence of sequences, or bag of bags."
                     (print/km-format (kb/vals-to-val frames))))
 
-      :else (frames-of state frames slot km-int fail-mode))))
+      :else
+      (let [classed (taxonomy/isa? (:kb state) slot (symbol "Set-Aggregation-Slot"))
+            state (assoc state :kb (:kb classed))]
+        (if (:value classed)
+          (lambda/aggregate-values state frames slot km-int)
+          (frames-of state frames slot km-int fail-mode))))))

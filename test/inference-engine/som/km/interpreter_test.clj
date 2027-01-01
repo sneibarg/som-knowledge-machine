@@ -164,7 +164,13 @@
   (is (= "not-ported" (:error (answer "(eval (1 + 2))"))))
   (is (= "not-ported" (:error (answer "(EVAL (1 + 2))"))))
   (is (re-find #"setq is not evaluated" (:message (answer "(setq x 1)"))))
-  (is (re-find #"function is not evaluated" (:message (answer "(function foo)"))))
+  (let [missing (answer "(function foo)")]
+    (is (:ok missing))
+    (is (nil? (:error missing)))
+    (is (nil? (:message missing)))
+    (is (nil? (:value missing)))
+    (is (some #(re-find #"No Clojure function foo" %) (:errors missing)))
+    (is (not-any? #(re-find #"function is not evaluated" %) (:errors missing))))
   (let [traced (answer "(trace)")]
     (is (= (term "(t)") (:value traced)))
     (is (str/includes? (:text traced) "(Tracing of KM switched on)")))
